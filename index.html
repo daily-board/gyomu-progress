@@ -789,7 +789,7 @@ function buildRep(full){var S=D.sent||{st:{},vret:{},vcol:{},next:''},o={v:1,r:1
 function markSent(){var st={};Object.keys(D.st||{}).forEach(function(id){st[id]=JSON.stringify(D.st[id])});D.sent={st:st,vret:JSON.parse(JSON.stringify(D.vret||{})),vcol:JSON.parse(JSON.stringify(D.vcol||{})),next:D.next||''}}
 async function sendToPc(full){touch();if(!D){toast('スケジュールがありません',1);return}
  try{var r=buildRep(full);if(!full&&!r.n){toast('前回送ってから変更はありません（全部送り直すときは「⋯」→「全件をPCへ送る」）',1);return}
-  var text=summaryText(r.label)+'\n'+PX+'1R:'+await seal(r.o);
+  var text=summaryText(r.label)+'\n'+'GYM1R:'+await seal(r.o);
   // 共有ボタンが使える環境（ホーム画面アプリなど）では、共有シートからそのままLINEへ送れる
   if(navigator.share&&window.isSecureContext&&location.protocol==='https:'){
    try{await navigator.share({text:text});markSent();await save();toast('送信しました'+(full?'（全件）':'（変更'+r.n+'件）'));return}
@@ -987,7 +987,7 @@ $('impBtn').onclick=async function(){touch();var t=$('imp').value,im=$('imsg');i
 $('impClip').onclick=async function(){touch();var im=$('imsg');im.style.color='';try{var tx=await navigator.clipboard.readText();if(!/[A-Z]{3}1\s*[:：]/i.test(tx||'')){im.textContent='コピーした内容に、取込コードが見つかりません。LINEのメッセージを長押しして「コピー」してから押してください';return}$('imp').value=tx;$('impBtn').onclick()}catch(e){im.textContent='コピー内容を読み取れませんでした。下の欄に貼り付けてください'}};
 $('imp').addEventListener('paste',function(){setTimeout(function(){if(/[A-Z]{3}1\s*[:：]/i.test($('imp').value))$('impBtn').onclick()},80)});
 $('demo').onclick=async function(){touch();D=JSON.parse(JSON.stringify(SAMPLE));D.st={};await save();render()};
-$('demoCode').onclick=async function(){touch();var o=$('dout');o.hidden=false;try{var c=await seal(SAMPLE);o.value='【'+wd(SAMPLE.date)+' 業務スケジュール】'+SAMPLE.blocks.length+'件\n暗号コード: '+PX+'1:'+c;$('doutCp').hidden=false}catch(e){o.value='エラー: '+(e&&e.message||e)}};
+$('demoCode').onclick=async function(){touch();var o=$('dout');o.hidden=false;try{var c=await seal(SAMPLE);o.value='【'+wd(SAMPLE.date)+' 業務スケジュール】'+SAMPLE.blocks.length+'件\n暗号コード: GYM1:'+c;$('doutCp').hidden=false}catch(e){o.value='エラー: '+(e&&e.message||e)}};
 // ---- スマホの「戻る」でアプリの外に出ないようにする ----
 var leaving=false;
 function trapBack(){try{history.pushState({gp:1},'',location.href)}catch(e){}}
