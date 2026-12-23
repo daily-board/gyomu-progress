@@ -476,7 +476,7 @@ details{margin-top:14px}summary{color:var(--sub);font-size:14px}
     <section id="menuView">
       <div class="screenTitle">メニュー</div>
       <div class="menuGrid">
-        <button class="menuCard" id="goSchedule">📋 スケジュール<small>今日の予定を開きます（未取込のときは読み込み画面）</small><span class="mcaret" id="schedCaret" hidden>▾</span></button>
+        <button class="menuCard" id="goSchedule">📋 スケジュール<small>LINEでコピーした予定があれば、自動で読み込みます</small><span class="mcaret" id="schedCaret" hidden>▾</span></button>
         <div id="schedOpts" hidden>
           <button class="optBtn" id="optOpen">📋 スケジュールを読み込む<small>LINEで届いたメッセージをコピーしてから押します（日付は自動で判別）</small></button>
           <div id="pasteBox" hidden><div class="it">コピーした内容を読み取れませんでした。下の欄に貼り付けてください（貼ると自動で読み込みます）</div><textarea id="impPaste" placeholder="LINEのメッセージをここに貼り付け"></textarea></div>
@@ -568,8 +568,8 @@ function migrate(){var old=PX.toLowerCase()+'_';Object.keys(localStorage).forEac
  try{var a=JSON.parse(localStorage[AUTHKEY]);if(a.check){delete a.check;localStorage[AUTHKEY]=JSON.stringify(a)}}catch(e){}}
 
 function purge(){var lim=172800000,now=Date.now(),t=+localStorage.gp_ts;if(localStorage.gp_d&&(!t||now-t>lim)){localStorage.removeItem('gp_d');localStorage.removeItem('gp_ts')}
- Object.keys(localStorage).forEach(function(k){if(k.indexOf('gp_a_')!==0)return;var d=k.slice(6),ts=+localStorage['gp_at_'+d];if(!ts||now-ts>lim){localStorage.removeItem(k);localStorage.removeItem('gp_at_'+d)}})}
-function archDates(){return Object.keys(localStorage).filter(function(k){return k.indexOf('gp_a_')===0}).map(function(k){return k.slice(6)}).sort()}
+ Object.keys(localStorage).forEach(function(k){if(k.indexOf('gp_at_')===0&&!localStorage['gp_a_'+k.slice(6)])localStorage.removeItem(k);if(k.indexOf('gp_a_')!==0)return;var d=k.slice(5),ts=+localStorage['gp_at_'+d];if(!ts||now-ts>lim){localStorage.removeItem(k);localStorage.removeItem('gp_at_'+d)}})}
+function archDates(){return Object.keys(localStorage).filter(function(k){return k.indexOf('gp_a_')===0}).map(function(k){return k.slice(5)}).sort()}
 async function loadDate(d){var s=localStorage['gp_a_'+d];if(!s)return false;try{var o=await open(s);D=o;localStorage.gp_d=s;localStorage.gp_ts=o.saved||Date.now();return true}catch(e){return false}}
 async function save(){D.saved=Date.now();var s=await seal(D);localStorage.gp_d=s;localStorage.gp_ts=D.saved;if(D.date){localStorage['gp_a_'+D.date]=s;localStorage['gp_at_'+D.date]=D.saved}}
 async function load(){if(!localStorage.gp_d){D=null;return true}try{D=await open(localStorage.gp_d);return true}catch(e){return false}}
@@ -811,7 +811,7 @@ $('unlock').onclick=async function(){
    var shared=await getShared(p);
    K=await mkKey(shared);
    if(!(await load())){K=null;throw new Error('保存済みデータを開けません。PC版と同じ暗号化用合言葉か確認してください');}
-   $('pw').value='';touch();render();return;
+   $('pw').value='';touch();render();autoSoon();return;
   }
   if(setupStep===0){
    if(!(await initOk(p)))throw new Error('初期ログイン合言葉が違います。担当者から口頭で聞いた合言葉を入力してください。');
@@ -838,7 +838,7 @@ $('unlock').onclick=async function(){
   }
   if(p!==setupPersonal)throw new Error('合言葉が一致しません。もう一度入力してください。');
   await makeAuth(setupPersonal,setupShared);setupShared='';setupPersonal='';$('pw').value='';
-  touch();render();
+  touch();render();autoSoon();
  }catch(e){K=null;$('lmsg').textContent=e.message||'ログインできませんでした'}
 };
 $('pw').onkeydown=function(e){if(e.key==='Enter')$('unlock').onclick()};
@@ -850,13 +850,28 @@ document.addEventListener('click',function(e){if(!$('moreMenu').hidden&&!e.targe
 function refreshOpts(){$('calPick').removeAttribute('min');$('calPick').removeAttribute('max')}
 function todayIso(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 // スケジュール：今日の予定が保存済みならそのまま開く。なければ取り込み画面を出す
-$('goSchedule').onclick=async function(){touch();var t=todayIso();
+$('goSchedule').onclick=async function(){touch();var t=todayIso(),has=(D&&D.date===t)||!!localStorage['gp_a_'+t],st=await clipState();
+ // Androidは毎回、iPhoneは今日の予定がまだ無いときだけ、コピー済みのコードを確認する
+ if(st==='granted'||st==='prompt'||(st===''&&!has)){var tx='';try{tx=await navigator.clipboard.readText()}catch(e){}
+  if(isNewCode(tx)){await runImport(tx,function(s,bad){if(bad)openImpSheet(s,1);else toast(s)});return}}
  if((D&&D.date===t)||(await loadDate(t))){scheduleMode='pc';typeFilter='';vehFilter='';showPage('schedule');return}
  openImpSheet('今日（'+wd(t)+'）のスケジュールはまだ読み込まれていません。')};
 function codeId(c){return c.length+':'+c.slice(0,40)}
 var toastT;function toast(m,bad){var e=$('toast');e.textContent=m;e.className=bad?'bad':'';e.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){e.hidden=true},3200)}
+var CODE_RE=/[A-Z]{3}1\s*[:：]\s*([A-Za-z0-9_-]{20,})/i;
+function isNewCode(tx){var m=(tx||'').match(CODE_RE);return !!m&&codeId(m[1])!==localStorage.gp_lastcode}
+// クリップボードを読む許可があるか（iPhoneは状態を調べられないので '' を返す）
+async function clipState(){try{return (await navigator.permissions.query({name:'clipboard-read'})).state}catch(e){return ''}}
+var autoBusy=false;
+// アプリを開いた・戻ったときに、コピー済みの新しいコードがあれば自動で読み込む
+async function autoImport(){if(autoBusy||!K||document.hidden||!document.hasFocus()||!$('pwDlg').hidden)return;autoBusy=true;
+ try{if((await clipState())!=='granted')return;var tx=await navigator.clipboard.readText();if(!K||!isNewCode(tx))return;
+  $('moreMenu').hidden=true;await runImport(tx,function(s,bad){if(!bad)closeImpSheet();toast(s,bad)})}catch(e){}finally{autoBusy=false}}
+function autoSoon(){setTimeout(autoImport,350)}
+window.addEventListener('focus',autoSoon);document.addEventListener('visibilitychange',function(){if(!document.hidden)autoSoon()});
 async function runImport(tx,say){var m=(tx||'').match(/[A-Z]{3}1\s*[:：]\s*([A-Za-z0-9_-]+)/i);
  if(!m){say('コピーした内容に、スケジュールのコードが見つかりません。LINEのメッセージを長押しして「コピー」してから、もう一度押してください',1);return false}
+ localStorage.gp_lastcode=codeId(m[1]);
  $('imp').value=tx;var ok=await $('impBtn').onclick();
  if(ok){scheduleMode='pc';typeFilter='';vehFilter='';showPage('schedule');say(wd(D.date)+'のスケジュールを読み込みました（全'+D.blocks.length+'件）');return true}
  say($('imsg').textContent||'読み込めませんでした',1);return false}
@@ -957,6 +972,7 @@ $('impBtn').onclick=async function(){touch();var t=$('imp').value,im=$('imsg');i
  var m=t.match(/[A-Z]{3}1\s*[:：]\s*([A-Za-z0-9_-]+)/i)||t.match(/([A-Za-z0-9_-]{60,})/);
  if(!m){im.textContent='取込コードが見つかりません(貼り付けた文字数:'+t.length+')';return false}
  try{var o=await open(m[1]);if((o.v!==1&&o.v!==2)||!o.blocks)throw 0;
+  if(!(D&&D.date===o.date)&&o.date)await loadDate(o.date);
   var same=!!(D&&D.date===o.date),old={};if(same)D.blocks.forEach(function(b){old[b.id]=b});
   if(o.d===1){
    if(!same){im.textContent='変更分だけのコードです。PCの「その他」→「スマホ用コードを作る（全件）」で全件のコードを送ってもらい、取り込んでください';return false}
