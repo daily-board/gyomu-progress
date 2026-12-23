@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1b2430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="業務進捗">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-maskable-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>業務進捗</title>
+<style>
+:root{--ink:#1b2430;--sub:#5d6a7a;--bg:#eef1f4;--card:#fff;--line:#cfd6de;--pick:#1f5fbf;--del:#0b7a6b;--oth:#b8341f;--go:#c77b00;--ok:#1d8a4b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.bar{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:10px 14px;z-index:5}
+.bar h1{margin:0;font-size:18px}.bar .sub{color:var(--sub);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+button,select{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;color:var(--ink)}
+button.p{background:var(--ink);color:#fff;border-color:var(--ink)}
+.wrap{padding:12px 14px 40px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.card.t0{border-left-color:var(--pick)}.card.t1{border-left-color:var(--del)}.card.t2{border-left-color:var(--oth)}
+.card.done{opacity:.6}
+.hd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.no{font-weight:700;font-size:20px}.ty{font-weight:700}
+.note{color:var(--oth);font-weight:700}.dest{font-size:17px;margin:4px 0}
+.it{font-size:14px;color:var(--sub);margin:2px 0}.ven{color:var(--oth);font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.seg button{padding:7px 2px;font-size:13px;font-weight:700}
+.seg .on0{background:#e4e8ed}.seg .on1{background:var(--go);color:#fff;border-color:var(--go)}.seg .on2{background:var(--ok);color:#fff;border-color:var(--ok)}
+.tm{font-size:12px;color:var(--sub);margin-top:4px}
+textarea{width:100%;min-height:90px;font:13px monospace;border:1px solid var(--line);border-radius:8px;padding:8px}
+input[type=password]{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:8px}
+.msg{color:var(--oth);font-size:14px;min-height:1.4em;margin:6px 0}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+details{margin-top:14px}summary{color:var(--sub);font-size:14px}
+.seg .on3{background:#6b4fa0;color:#fff;border-color:#6b4fa0}.seg .on4{background:#c0501f;color:#fff;border-color:#c0501f}.seg .on5{background:#b8341f;color:#fff;border-color:#b8341f}.seg .on6{background:#455a73;color:#fff;border-color:#455a73}
+.nxw{display:inline-flex;align-items:center;gap:6px;margin-right:6px}
+.nx{border-radius:50%;width:34px;height:34px;padding:0;font-size:20px;line-height:1}.nx.on{background:var(--oth);color:#fff;border-color:var(--oth)}
+.nxl{background:var(--oth);color:#fff;border-radius:6px;padding:1px 8px;font-size:13px}
+.card.isnx{outline:3px solid var(--oth)}
+.nw{background:var(--go);color:#fff;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:700}
+.pn{margin-top:8px;padding:8px;background:#f4f6f8;border-radius:8px}.ck{display:block;padding:6px 0;font-size:15px}.ck input{width:20px;height:20px;vertical-align:middle}
+.pn input[type=text]{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;margin-top:6px}
+.pn input[type=text]{margin-bottom:6px}.ck{margin-top:4px}
+.menuGrid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+.menuCard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;text-align:left;width:100%;font-size:19px;font-weight:700}
+.menuCard small{display:block;color:var(--sub);font-size:13px;font-weight:400;margin-top:5px}
+.screenTitle{font-size:20px;font-weight:800;margin:4px 0 10px}
+.returnRow{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}
+.returnRow.doneReturn{border-left:6px solid var(--ok);opacity:.78}
+.returnRow.doneReturn{opacity:1;background:#eef0f3;border-color:#cfd6de;border-left:6px solid #9aa4b0;color:#8a929c}
+.returnRow.doneReturn .dest,.returnRow.doneReturn .eqln,.returnRow.doneReturn .hd{color:#8a929c!important}
+.companyGroup{position:relative}
+.companyGroup.allDone{background:#dde2e8;border:1.5px solid #aab3bd}
+.retSec.rs0 .companyGroup.allDone,.retSec.rs1 .companyGroup.allDone,.retSec .companyGroup.allDone{border-left:6px solid #8a95a1}
+.companyGroup.allDone summary{padding-right:64px}
+.companyGroup.allDone summary,.companyGroup.allDone summary *{color:#6f7884!important}
+.companyGroup.allDone>summary::after{content:"✓ 済";position:absolute;top:12px;right:10px;background:#1d8a4b;color:#fff;font-size:12px;font-weight:900;padding:3px 9px;border-radius:999px}
+.retSec.allDone .retSecHd{border-color:#8a95a1!important}
+.retSec.allDone .retSecCnt::after{content:"　✓ すべて済";color:#1d8a4b;font-weight:900}
+/* 返却済み・回収済みの機材名に細い黄色の線 */
+.returnRow.doneReturn .eqln,.companyGroup.allDone .companyEquip,.companyGroup.allDone .companyPreview{text-decoration:line-through;text-decoration-color:#f5c400;text-decoration-thickness:1px}
+.retBtns{display:flex;gap:6px;margin-top:8px}.retBtns .returnBtn{flex:1;margin-top:0;font-size:13.5px;padding:10px 4px;line-height:1.25}
+.retBtns .returnBtn.p{background:#1d8a4b;border-color:#1d8a4b;color:#fff}
+.returnBtn.colOn{background:#5aae78;border-color:#5aae78;color:#fff}
+.returnBtn{width:100%;margin-top:8px;font-weight:700}
+.filterBar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}.filterBar button.active{background:var(--ink);color:#fff}
+.filterBar .otherJump{margin-left:auto;background:#fff7e8;border-color:#e3b45e;color:#805600;font-weight:800}.companyPreview{display:block;font-size:12px;font-weight:500;color:var(--sub);margin-top:4px;line-height:1.35;white-space:normal}.companyGroup summary{display:block}
+/* 全体一覧：同じ行先名をひとつのグループにまとめる */
+.summaryGroup{background:#f8fafc;border:1px solid var(--line);border-radius:10px;margin:9px 0;padding:7px 8px 3px}
+.summaryHead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 3px 7px;font-size:15px;font-weight:900;color:var(--ink)}
+.summaryCount{font-size:11px;font-weight:600;color:var(--sub);white-space:nowrap}
+.summaryGroup .summaryRow{margin:5px 0 7px}
+.summaryRow{display:grid;grid-template-columns:72px minmax(0,1fr);gap:9px;align-items:center;background:#fff;border:1px solid var(--line);border-left:5px solid var(--line);border-radius:8px;padding:8px 9px;margin:6px 0;min-height:62px}
+.summaryRow.t0{border-left-color:var(--pick)}.summaryRow.t1{border-left-color:var(--del)}.summaryRow.t2{border-left-color:var(--oth)}
+.summarySide{display:flex;align-items:center;justify-content:center;min-height:42px;padding:5px 3px;border-radius:7px;line-height:1.15}
+.summaryRow.t0 .summarySide{background:#fff3cf;color:#805600}.summaryRow.t1 .summarySide{background:#e5f2ff;color:#15558c}.summaryRow.t2 .summarySide{background:#fde8ef;color:#963d5b}
+.summaryType{font-size:15px;font-weight:900;white-space:nowrap;letter-spacing:.02em}
+.summaryMain{min-width:0}.summaryRow .dest{font-size:15px;font-weight:800;line-height:1.25;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.summaryItems{font-size:12px;color:var(--sub);line-height:1.3;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.summaryNote{font-size:11px;color:var(--oth);line-height:1.2;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.overviewMeta{font-size:12px;color:var(--sub);margin:-4px 0 7px 2px}.companyGroup{background:#fff;border:1px solid var(--line);border-radius:10px;margin:10px 0;overflow:hidden}.companyGroup summary{padding:13px;font-size:16px;font-weight:800;color:var(--ink);cursor:pointer}.companyTotal{font-size:13px;color:var(--sub);font-weight:400;margin-left:8px}.companyBody{padding:0 10px 10px}.companyEquip{font-size:14px;padding:8px 4px;border-bottom:1px solid var(--line)}.companyEquip b{font-size:15px;color:var(--ink)}.companyDetail{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+.backBtn{margin:0 0 10px}
+
+
+/* ---- 見やすさ改善 ---- */
+.bar{padding:6px 10px 6px}
+.barTop{display:flex;align-items:center;gap:6px}
+.barTitle{flex:1;min-width:0}
+.bar h1{font-size:17px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .sub{font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barIcon{width:42px;height:42px;padding:0;font-size:20px;font-weight:700;flex:none}
+.barAnon{height:42px;padding:0 10px;font-size:13px;flex:none}
+#moreMenu{display:flex;gap:8px;padding:8px 0 4px}#moreMenu[hidden]{display:none}#moreMenu button{flex:1}
+.wrap{padding-top:10px}
+#scheduleView .filterBar{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:6px;margin-bottom:8px}
+#scheduleView .filterBar button{padding:11px 4px;font-size:15px;font-weight:800;margin:0}
+#scheduleView .filterBar .otherJump{margin-left:0;font-size:14px}
+#scheduleView #progressFilters{grid-template-columns:1fr 1fr;margin-bottom:8px}
+.summaryGroup{margin:8px 0;padding:6px 7px 2px}
+.summaryHead{font-size:17px;padding:2px 3px 6px}
+.summaryCount{font-size:12px}
+.summaryRow{min-height:58px;padding:9px 10px;grid-template-columns:64px minmax(0,1fr)}
+.summaryItems{font-size:15px;color:var(--ink);font-weight:600;line-height:1.35;-webkit-line-clamp:3}
+.summaryNote{font-size:12px}
+.summaryRow.isDone{opacity:.5;background:#f3f5f7}
+.summaryRow.isDone .summaryItems{text-decoration:line-through;font-weight:500}
+.stChip{display:inline-block;font-size:12px;font-weight:800;border-radius:5px;padding:1px 8px;margin-bottom:3px;color:#fff;background:#455a73}
+.stChip.sc1{background:var(--go)}.stChip.sc2{background:var(--ok)}
+#scheduleView .filterBar[hidden]{display:none}
+#impBox>summary{cursor:pointer;padding:4px 0;font-size:15px}
+#impBox[open]>summary{margin-bottom:6px}
+
+/* ---- ステータス・配色・PC表示 ---- */
+#scheduleView .filterBar{grid-template-columns:1.5fr 1fr 0.8fr}
+#scheduleView .filterBar button{font-size:13px;padding:11px 2px}
+#scheduleView .filterBar .otherJump{font-size:13px}
+.eqln{font-size:16px;font-weight:800;border-radius:6px;padding:5px 9px;margin:4px 0;color:var(--ink)}
+.eqln.eq0,.pcEq.eq0,.pcQty.eq0{background:#fff6c9;box-shadow:inset 4px 0 0 #f5c400;color:#5c4500}
+.eqln.eq1,.pcEq.eq1,.pcQty.eq1{background:#e5f2ff;box-shadow:inset 4px 0 0 #2f6fd1;color:#15407a}
+.summaryRow.t0 .summaryItems{color:#5c4500}.summaryRow.t1 .summaryItems{color:#15407a}
+.companyGroup summary{color:var(--oth)}
+.companyGroup summary .companyTotal,.companyGroup summary .companyPreview{color:var(--sub)}
+.companyGroup summary .companyPreview{color:var(--ink)}
+.pcWrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:8px;background:#fff}
+.pcTbl{border-collapse:collapse;min-width:640px;width:100%;font-size:13px}
+.pcTbl th{background:#f1efe9;border:1px solid #bfc6cf;padding:6px 4px;font-size:11px;line-height:1.2}
+.pcTbl td{border:1px solid #cfd6de;padding:5px 6px;vertical-align:middle}
+.pcTbl tr.pt0 td.pcBlk{background:#fffbe6}.pcTbl tr.pt1 td.pcBlk{background:#f1f8ff}.pcTbl tr.pt2 td.pcBlk{background:#fdf0f4}
+.pcType{text-align:center;min-width:78px}.pcTypeChip{font-weight:900;border-radius:6px;padding:3px 8px;display:inline-block;border:2px solid #cfd6de;background:#fff}
+.pt0 .pcTypeChip{border-color:#f5c400;color:#805600}.pt1 .pcTypeChip{border-color:#2f6fd1;color:#15407a}
+.pcSt{font-size:12px;font-weight:800;color:#1d6b3f;margin-top:4px}
+.pcDest{font-weight:800;min-width:110px}.pcNote{color:var(--oth);font-weight:700}
+.pcQty{text-align:center;font-weight:800;min-width:34px}.pcVen{color:var(--oth);font-weight:700}
+.pcTbl tr.pdone td{opacity:.55}
+
+.barAnon{width:42px;padding:0;font-size:18px}
+.typeBar{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px;margin-bottom:8px}
+.typeBar button{padding:9px 2px;font-size:14px;font-weight:800}
+.typeBar button.active{background:var(--ink);color:#fff}
+.typeBar button.tp0.active{background:#f5c400;border-color:#f5c400;color:#3d2e00}
+.typeBar button.tp1.active{background:#2f6fd1;border-color:#2f6fd1;color:#fff}
+.note.denOnly,.summaryNote,.pcNote{color:#c0281c;font-weight:800}
+.note.denOnly{font-size:15px}
+#scheduleView .typeBar{grid-template-columns:1fr 1fr 1fr}
+
+/* PC表示：横スクロールなしで画面幅に収める／背景色は付けない */
+.pcWrap{overflow:visible;border:1px solid #9aa4b0}
+.pcTbl{table-layout:fixed;min-width:0;width:100%;font-size:11px;line-height:1.25}
+.pcTbl th{font-size:9px;padding:4px 1px;position:static}
+.pcTbl td{padding:3px 2px;word-break:break-all;overflow-wrap:anywhere}
+.pcTbl .c1{width:8%}.pcTbl .c2{width:15%}.pcTbl .c3{width:11%}.pcTbl .c4{width:14%}.pcTbl .c5{width:8%}.pcTbl .c6{width:20%}.pcTbl .c7{width:5%}.pcTbl .c8{width:14%}
+.pcNote{font-size:10px;line-height:1.3}
+.pcTbl tr.pt0 td.pcBlk,.pcTbl tr.pt1 td.pcBlk,.pcTbl tr.pt2 td.pcBlk{background:#fff}
+.pcEq,.pcQty{background:#fff!important;box-shadow:none!important;color:var(--ink)!important}
+.pcEq{font-weight:700}
+.pcType{min-width:0;padding:3px 1px}
+.pcTypeChip{font-size:11px;padding:2px 3px;border-width:2px}
+.pcSt{font-size:9.5px}.pcDest{min-width:0;font-size:11px}
+.pcTbl tr.pt0 td.pcEq,.pcTbl tr.pt0 td.pcQty:not(.pcVen){color:#7a5b00!important}
+.pcTbl tr.pt1 td.pcEq,.pcTbl tr.pt1 td.pcQty:not(.pcVen){color:#15407a!important}
+/* 他の画面も背景は付けず、文字色と左の線だけ */
+.eqln.eq0{background:#fff;color:#7a5b00;box-shadow:inset 4px 0 0 #f5c400;border:1px solid #e8dcae}
+.eqln.eq1{background:#fff;color:#15407a;box-shadow:inset 4px 0 0 #2f6fd1;border:1px solid #bcd3f0}
+
+/* ---- 全体スケジュール（見やすさ調整） ---- */
+.pcTbl{font-size:12px;line-height:1.3}
+.pcTbl th{font-size:10px;padding:5px 2px}
+.pcTbl td{padding:5px 3px;word-break:normal;overflow-wrap:anywhere}
+.pcTbl .c1{width:9%}.pcTbl .c2{width:15%}.pcTbl .c3{width:15%}.pcTbl .c4{width:20%}.pcTbl .c5{width:11%}.pcTbl .c6{width:24%}.pcTbl .c7{width:7%}.pcTbl .c8{width:14%}
+.pcTypeChip{font-size:12px;padding:3px 5px;white-space:nowrap}
+.pcSt{font-size:10px;line-height:1.25;margin-top:3px}.pcTm{color:var(--sub);font-weight:600}
+.pcDest{font-size:12px;text-decoration:underline;text-decoration-color:#b9c2cd;text-underline-offset:3px;cursor:pointer}
+.pcType{cursor:pointer}
+.pcNote{font-size:10.5px}
+.pcQty{font-size:13px}
+.retSec{margin:0 0 18px}
+.retSecHd{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;margin-bottom:8px;border-radius:8px;background:#fff;font-weight:900;font-size:17px}
+.retSecCnt{font-size:13px;font-weight:700;color:var(--sub)}
+.retSec.rs0 .retSecHd{border:2px solid #f5c400;color:#7a5b00}
+.retSec.rs1 .retSecHd{border:2px solid #2f6fd1;color:#15407a}
+.retSec.rs2 .retSecHd{border:2px solid #9aa4b0}
+.retSec.rs0 .companyGroup{border-left:6px solid #f5c400}
+.retSec.rs1 .companyGroup{border-left:6px solid #2f6fd1}
+.retDest{text-decoration:underline;text-decoration-color:#b9c2cd;text-underline-offset:3px;cursor:pointer}
+
+/* ---- 絞り込み行・次の目的地ボタン ---- */
+#scheduleView .mainTabs{display:grid;grid-template-columns:1.5fr 1.1fr .8fr;gap:6px;justify-content:center}
+#scheduleView .typeBar{display:flex;gap:6px;justify-content:center}
+#scheduleView .typeBar button{flex:1}
+#progressFilters{display:contents}#progressFilters[hidden]{display:none}
+#progressFilters button{flex:1}
+#typeBar #progressFilters button{width:100%}
+.eqln.eq0,.eqln.eq1{color:var(--ink)}
+.nxp{display:block;border:2px solid #e0b3ab;background:#fff;color:#b8341f;font-weight:800;border-radius:10px}
+.nxp.nxb{width:100%;margin:10px 0 0;padding:11px 8px;font-size:15px}
+.nxp.nxv{margin-left:auto;flex:none}
+.nxp.on{background:#b8341f;color:#fff;border-color:#b8341f}
+.vline{display:flex;align-items:center;gap:8px}
+.nxl{background:var(--oth);color:#fff;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:700}
+
+/* ---- 進捗カード：折りたたみ・枠線なし ---- */
+.card.t0{border-left-color:#f5c400}.card.t1{border-left-color:#2f6fd1}
+.eqln,.eqln.eq0,.eqln.eq1{background:none!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;font-size:14px;font-weight:700;padding:2px 0;margin:2px 0;border-radius:0}
+.card{padding:0}
+.chead{padding:12px 12px;cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,.08)}
+.cl1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cl1 .no{font-size:18px;font-weight:800;min-width:1.2em}
+.cl1 .ty{font-size:13px;font-weight:800;border-radius:6px;padding:2px 8px;background:#fff;border:2px solid #cfd6de;white-space:nowrap}
+.cl1 .ty0{border-color:#f5c400;color:#7a5b00}.cl1 .ty1{border-color:#2f6fd1;color:#15407a}
+.cdest{font-size:16px;font-weight:800;flex:1;min-width:0;overflow-wrap:anywhere}
+.cl1 .caret{margin-left:auto;color:var(--sub);font-size:16px}
+.cl2{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;padding-left:2px}
+.cbody{padding:2px 12px 12px;border-top:1px solid var(--line)}
+.cbody .eqr:first-child{margin-top:6px}
+.eqr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 2px;border-bottom:1px dotted #d3d9e0;font-size:14px}
+.eqr .en{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.eqr .eqn{font-weight:800;white-space:nowrap}
+.card.isnx{outline:3px solid var(--oth)}
+
+.cgroup{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:8px 8px 2px;margin-bottom:12px}
+.cghd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:2px 4px 8px}
+.cgname{font-size:17px;font-weight:900;overflow-wrap:anywhere}
+.cgcnt{font-size:12px;font-weight:700;color:var(--sub);white-space:nowrap}
+.cgroup .card{margin-bottom:8px}
+.cdsub{font-size:13px;font-weight:600;color:var(--sub)}
+.pcVl{text-decoration:underline;text-decoration-color:#e0b3ab;text-underline-offset:3px;cursor:pointer}
+
+/* ---- ヘッダー・シフト行・メニュー再構成 ---- */
+.bar{padding:8px 10px}
+.barTitle{min-width:0;flex:1}
+.bar h1{font-size:22px;line-height:1.2;white-space:normal;overflow:visible;text-overflow:clip}
+.bar .sub{font-size:14px;line-height:1.3;white-space:normal;overflow:visible;text-overflow:clip;color:var(--sub)}
+#shiftRow{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;margin:0 0 8px}
+#shiftRow[hidden]{display:none}
+#shiftTxt{flex:1;min-width:0}
+.shl{font-size:15px;line-height:1.4}
+.shl .sht{color:var(--pick);margin-right:6px;font-weight:800}
+.shl .shn{font-weight:700}
+#shiftIcons{display:flex;gap:0;flex:none;margin-top:-4px}#shiftIcons[hidden]{display:none}
+.mini{border:0;background:none;padding:2px 8px;font-size:17px;line-height:1.2;color:var(--sub);border-radius:6px}
+#moreMenu{display:flex;gap:8px;padding:0 0 8px}#moreMenu[hidden]{display:none}#moreMenu button{flex:1}
+#scheduleView .mainTabs{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:6px}
+#scheduleView .tabs2{display:flex;gap:6px}
+#scheduleView .tabs2 button{flex:1;font-size:14px;padding:11px 4px}
+#scheduleView .tabs2 .otherJump{flex:1.6;margin-left:0;font-size:13px}
+#scheduleView #progressFilters{display:contents}
+#scheduleView #progressFilters[hidden]{display:none}
+#scheduleView #progressFilters button{flex:.6}
+#tabsTop button.tp0.active{background:#f5c400;border-color:#f5c400;color:#3d2e00}
+#tabsTop button.tp1.active{background:#2f6fd1;border-color:#2f6fd1;color:#fff}
+#tabsTop button.active:not(.tp0):not(.tp1){background:var(--ink);color:#fff}
+.menuCard{position:relative}
+.mcaret{position:absolute;right:16px;top:20px;color:var(--sub);font-size:18px}
+#schedOpts{margin:-4px 0 4px;padding:10px;background:#fff;border:1px solid var(--line);border-radius:12px}
+#schedOpts[hidden]{display:none}
+.optBtn{display:block;width:100%;text-align:left;font-size:16px;font-weight:800;padding:13px 12px;margin-bottom:8px}
+.optBtn small{display:block;font-size:12px;font-weight:500;color:var(--sub);margin-top:3px}
+.optBtn:disabled{opacity:.5}
+.optCal{padding:8px 4px 4px}.optCal label{display:block;font-weight:800;font-size:15px;margin-bottom:6px}
+.optCal input[type=date]{width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:8px}
+#calChips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.calChip{padding:7px 12px;font-weight:700}.calChip.cur{background:var(--ink);color:#fff}
+.menuMore{background:#fff}
+#menuMoreBox{display:flex;gap:8px;margin-top:-4px}#menuMoreBox[hidden]{display:none}#menuMoreBox button{flex:1;padding:13px}
+
+/* ---- ヘッダー右にシフト／次の目的地の小ボタン ---- */
+.barTop{align-items:flex-start}
+.barTitle{flex:none}
+#shiftTxt{margin-left:auto;min-width:0;text-align:left;padding-top:2px}
+.shl{font-size:13.5px;line-height:1.35;white-space:nowrap}
+#shiftRow{justify-content:flex-end;margin:0 0 4px}
+.nxp.nxs{display:inline-block;width:auto;margin:0;padding:3px 9px;font-size:11px;font-weight:800;border-width:1.5px;border-radius:999px;white-space:nowrap}
+.cl1 .nxp.nxs{flex:none}
+
+/* ---- 戻る矢印・PC連携ボタン・コメント ---- */
+.barTop{gap:14px}
+#shiftTxt{padding-left:22px}
+#shiftRow{justify-content:flex-start;align-items:center;gap:4px;margin:0 0 6px}
+#shiftRow #shiftIcons{margin-left:auto;margin-top:0;align-items:center}
+.arrowBtn{font-size:26px;font-weight:700;color:var(--ink);padding:0 10px 0 2px;line-height:1}
+.hbtn{border:1.5px solid #b9c3cf;background:#fff;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:800;color:var(--ink);margin-right:6px;white-space:nowrap;line-height:1.2}
+.hbtn:active{background:#e8eef6}
+#toast{position:fixed;left:12px;right:12px;bottom:18px;z-index:99;background:#1d6b3a;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#toast.bad{background:#b8341f}#toast[hidden]{display:none}
+.cmtRed{color:#c0281a;font-weight:800;font-size:14px;line-height:1.35;margin-top:3px;width:100%}
+.pcTbl tr.pt0 td.pcEq,.pcTbl tr.pt0 td.pcQty:not(.pcVen),.pcTbl tr.pt1 td.pcEq,.pcTbl tr.pt1 td.pcQty:not(.pcVen){color:var(--ink)!important}
+.pcTbl td.pcGrp{background:#f3f6fa!important;border-left:3px solid #7b8794}.pcGcnt{font-size:10px;font-weight:700;color:var(--sub);margin-top:2px}
+
+/* ---- 進捗カード見出し：会社名は2行目に全幅で表示 ---- */
+.cl1 .cdest{order:1;flex:1 1 100%;min-width:0;overflow-wrap:anywhere;word-break:normal;line-height:1.35}
+.cl1 .nxp.nxs{margin-left:auto}
+.cl1 .caret{margin-left:0}
+.cl1 .stChip{margin-bottom:0}
+
+/* ---- 機材検索 ---- */
+.eqWrap{margin:0 0 10px}
+#eqIn{width:100%;box-sizing:border-box;padding:10px 12px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+#eqPanel{margin-top:6px;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:4px 10px;max-height:60vh;overflow:auto}
+#eqPanel[hidden]{display:none}
+.eqItem{padding:8px 0;border-bottom:1px solid #e6eaf0}.eqItem:last-child{border:0}
+.eqHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.eqName{font-size:16px;font-weight:800}.eqCnt{font-size:13px;font-weight:800;display:flex;gap:10px}
+.eqP{color:#7a5b00}.eqD{color:#15407a}
+.eqRow{display:flex;gap:8px;align-items:baseline;padding:6px 4px;font-size:14px;border-top:1px dotted #d8dee6}
+.eqTy{font-size:11px;font-weight:800;border:2px solid;border-radius:6px;padding:0 5px;flex:none}
+.eqr0 .eqTy{border-color:#f5c400;color:#7a5b00}.eqr1 .eqTy{border-color:#2f6fd1;color:#15407a}
+.eqDest{flex:1;min-width:0;overflow-wrap:anywhere}.eqQ{font-weight:800}
+.eqEmpty{padding:10px 2px;color:var(--sub);font-size:14px}
+
+/* ---- 次の目的地の表示 ---- */
+#nextBar{margin:0 0 10px}#nextBar[hidden]{display:none}
+.nextPill{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;text-align:left;border:2px solid #c0281a;background:#fff5f3;color:#a41f12;border-radius:12px;padding:8px 12px;font-weight:800}
+.nextPill .nl1{font-size:13px;white-space:nowrap}.nextPill .nl2{font-size:15px;min-width:0;overflow-wrap:anywhere}
+.pcTbl td.pcType.isNx{box-shadow:inset 5px 0 0 #c0281a;background:#fff5f3!important}
+.pcNx{color:#c0281a;font-weight:800;font-size:11px;margin-top:2px}
+
+/* ---- メニューボタンの色：進捗管理=薄い緑 / 引取=黄 / 納品=青 ---- */
+#scheduleView #showProgress{background:#dff3e3;border-color:#8fcf9f;color:#1d5a2c}
+#scheduleView #showProgress.active{background:#3fa862;border-color:#3fa862;color:#fff}
+#scheduleView #tabsTop button.tp0{background:#fff3b8;border-color:#f0cf4a;color:#5c4500}
+#scheduleView #tabsTop button.tp0.active{background:#f5c400;border-color:#d9aa00;color:#3d2e00}
+#scheduleView #tabsTop button.tp1{background:#dbeafe;border-color:#8db6ee;color:#15407a}
+#scheduleView #tabsTop button.tp1.active{background:#2f6fd1;border-color:#2f6fd1;color:#fff}
+
+/* 他社返却・ピックアップ：枠線のみ赤 */
+#scheduleView .filterBar .otherJump,#scheduleView .tabs2 .otherJump{background:#fff;border:2px solid #c0281a;color:var(--ink)}
+
+/* ---- ⋯ ポップアップ（コンパクト・縦型） ---- */
+.moreWrap{position:relative;display:inline-flex}
+#shiftIcons #moreMenu{position:absolute;right:0;top:100%;z-index:60;display:block;width:200px;padding:6px;background:#fff;border:1.5px solid var(--line);border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+#shiftIcons #moreMenu[hidden]{display:none}
+#shiftIcons #moreMenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 8px;font-size:14px;font-weight:700;border-radius:8px;color:var(--ink)}
+#shiftIcons #moreMenu button:active{background:#eef2f7}
+#moreMenu .mmHd{font-size:11px;font-weight:800;color:var(--sub);padding:4px 8px 2px}
+#moreMenu #vehBox{border-bottom:1px solid #e3e8ee;margin-bottom:4px;padding-bottom:4px}
+#moreMenu .vOpt.on{background:#e6f4ea;color:#1d5a2c}
+#moreBtn.filt{color:#c0281a;font-weight:900}
+
+/* ---- メニューボタンの大きさ・色のバランス調整 ---- */
+#scheduleView .filterBar{align-items:stretch}
+#scheduleView .filterBar button,#scheduleView .tabs2 .otherJump{min-height:48px;padding:0 8px;font-size:15px;font-weight:800;line-height:1.2;white-space:nowrap;display:flex;align-items:center;justify-content:center;border-radius:12px}
+#scheduleView .tabs2 .otherJump{font-size:14px;flex:1.5}
+#scheduleView #progressFilters{display:flex;flex:none}
+#scheduleView #progressFilters button{padding:0 12px}
+#scheduleView #showPc,#scheduleView #showPending{background:#e8edf3;border:2px solid #b9c3cf;color:#1b2430}
+#scheduleView #showPc.active,#scheduleView #showPending.active{background:#1b2430;border-color:#1b2430;color:#fff}
+#scheduleView #showProgress{border-width:2px;color:#14532d}
+#scheduleView #tabsTop button.tp0{border-width:2px;color:#6b4a00}
+#scheduleView #tabsTop button.tp1{border-width:2px;color:#0f3a78}
+
+#scheduleView .filterBar [hidden],#scheduleView #progressFilters[hidden]{display:none!important}
+#scheduleView .filterBar{flex-wrap:nowrap;gap:8px}
+#scheduleView .filterBar>button{flex:1;min-width:0}
+#scheduleView .tabs2 .otherJump{flex:1.6}
+
+#scheduleView .tabs2 .otherJump{font-size:12.5px;padding:0 4px;flex:1.9}
+#scheduleView #progressFilters button{padding:0 8px}
+#moreMenu .vNone{font-size:12px;color:var(--sub);padding:4px 8px 6px}
+.venLink{text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 2px}
+#pasteBox textarea{width:100%;box-sizing:border-box;min-height:70px;margin:6px 0;font-size:14px}
+
+/* ---- 検索バー＋車両メニュー ---- */
+.eqTop{display:flex;gap:6px;align-items:stretch}
+.eqTop #eqIn{flex:1;min-width:0}
+#vehSel{flex:0 0 auto;width:auto;min-width:30%;max-width:52%;font-size:14px;font-weight:800;line-height:1.2;padding:8px 26px 8px 10px;border:1.5px solid var(--line);border-radius:10px;color:var(--ink);text-overflow:ellipsis;white-space:nowrap;overflow:hidden;-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235d6a7a' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 9px center}
+#vehTog{flex:0 0 auto;font-size:14px;font-weight:800;white-space:nowrap;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--sub)}
+#vehTog[hidden]{display:none}
+#vehTog.on{background:#1b2430;border-color:#1b2430;color:#fff}
+#vehChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#vehChips[hidden]{display:none}
+.vChip{font-size:13px;font-weight:800;padding:6px 10px;border-radius:999px;border:1.5px solid #b9c3cf;background:#fff;color:var(--ink);white-space:nowrap}
+.vChip.vc-nv{background:#e6f0fb;border-color:#9bbde8;color:#1f4a80}
+.vChip.vc-r1{background:#e4f4e8;border-color:#8fcf9f;color:#1d5a2c}
+.vChip.vc-r2{background:#fdeedd;border-color:#efb27a;color:#8a4a0c}
+.vChip.cur{outline:3px solid #1b2430;outline-offset:1px}
+.vChip.dim{opacity:.45}
+
+/* ---- 全体スケジュール：車両は列ではなく見出し行で表示 ---- */
+.pcTbl tr.pcVrow td{background:#f3f5f8!important;border-left:5px solid #9aa4b0;font-size:12.5px;font-weight:900;color:#1b2430;padding:6px 8px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 車両ごとの色分け（NV200=薄い青／レンタカー1=緑／レンタカー2=オレンジ） */
+.pcTbl tr.pcVrow.vc-nv td{background:#e6f0fb!important;border-left-color:#5b8fd6;color:#1f4a80}
+.pcTbl tr.pcVrow.vc-r1 td{background:#e4f4e8!important;border-left-color:#3fa862;color:#1d5a2c}
+.pcTbl tr.pcVrow.vc-r2 td{background:#fdeedd!important;border-left-color:#e08a3c;color:#8a4a0c}
+/* 個数は2桁以上でも横一列で表示 */
+.pcTbl td.pcQty,.pcTbl td.pcQty div{white-space:nowrap;word-break:keep-all;overflow-wrap:normal;padding-left:1px;padding-right:1px}
+.pcTbl .c6{width:23%}.pcTbl .c7{width:8%}
+/* 一次対応中（完了以外のステータスのみ） */
+.pcTbl td.intBg,.pcTbl td.intBg.pcEq,.pcTbl td.intBg.pcQty{background:#fff9ef!important}
+/* 完了した予定は、はっきり分かるグレーで塗る */
+.pcTbl tr.pdone td{opacity:1}
+.pcTbl tr.pdone td,.pcTbl tr.pdone td.pcBlk,.pcTbl tr.pdone td.pcEq,.pcTbl tr.pdone td.pcQty{background:#eef0f3!important;color:#8a929c!important}
+.pcTbl tr.pdone td *{color:#8a929c!important}
+.pcTbl tr.pdone .pcTypeChip{background:#f6f7f9!important;border-color:#c3c9d0!important}
+.pcTbl tbody tr.pdone td.pcQty:not(.pcVen),.pcTbl tbody tr.pdone td.pcEq,.pcTbl tbody tr.pdone td.pcQty.pcVenQ,.pcTbl tbody tr.pdone td.pcQty.pcVenQ div{color:#8a929c!important}
+.pcTbl tr.pdone td.pcDest.grpMixed{background:#fff!important;color:var(--ink)!important}
+.pcTbl tr.pdone td.pcDest.grpMixed *{color:var(--ink)!important}
+.pcInt{display:block;margin:3px auto 0;max-width:100%;padding:1px 2px;border-radius:4px;background:#fff;color:#b36200;border:1.5px solid #e08a00;font-size:10px;font-weight:900;line-height:1.2;text-align:center}.pcInt span{display:block;white-space:nowrap}
+/* 手配先の個数は赤字 */
+.pcTbl tr td.pcQty.pcVenQ,.pcTbl tr td.pcQty.pcVenQ div{color:#c0281a!important;font-weight:800}
+
+/* ---- アプリを離れる確認 ---- */
+#pwDlg input{width:100%;margin:0 0 10px}
+#exitDlg,#pwDlg{position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:20px}
+#exitDlg[hidden],#pwDlg[hidden]{display:none}
+.exBox{background:#fff;border-radius:14px;padding:20px 18px 16px;width:100%;max-width:340px;box-shadow:0 8px 28px rgba(0,0,0,.3);text-align:center}
+.exT{font-size:18px;font-weight:900;margin-bottom:6px}
+.exS{font-size:13px;color:var(--sub);margin-bottom:16px}
+.exBtns{display:flex;gap:10px}
+.exBtns button{flex:1;padding:13px 6px;font-size:15px;font-weight:800;border-radius:10px}
+.exStay{background:#1b2430;border-color:#1b2430;color:#fff}
+.exLeave{background:#fff;border:1.5px solid #c0281a;color:#c0281a}
+/* ---- 予定の取り込み（その場で貼り付け） ---- */
+#impSheet{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.35);display:flex;align-items:flex-start}
+#impSheet[hidden]{display:none}
+.isBox{background:#fff;width:100%;border-radius:0 0 16px 16px;padding:calc(12px + env(safe-area-inset-top)) 14px 14px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.isHd{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:17px;margin-bottom:4px}
+.isHd button{border:0;background:none;font-size:22px;padding:2px 8px;color:var(--sub)}
+#impSheetTa{width:100%;box-sizing:border-box;min-height:96px;margin:8px 0 4px;font-size:15px;font-family:inherit}
+.isMsg{font-size:13px;color:var(--sub);min-height:1.3em}
+.isMsg.bad{color:var(--oth);font-weight:700}
+.isBox.dateOnly .isPaste{display:none}
+.isBox.dateOnly .isOther{border-top:0;margin-top:4px;padding-top:4px}
+.isBox.dateOnly .isOtHd{display:none}
+.barTitle.tap{cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,.08);border-radius:8px}
+.barTitle.tap h1::after{content:" ▾";font-size:15px;color:var(--sub)}
+.isOther{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.isOtHd{font-size:14px;font-weight:800;margin-bottom:6px}
+.isCalRow{display:flex;align-items:center;gap:8px;width:100%;border:1.5px solid #b9c3cf;border-radius:10px;padding:10px 12px;background:#fff;font-size:17px;font-weight:800;color:var(--ink);text-align:left}
+.isCalIc{font-size:22px;line-height:1}
+#impCalLbl{flex:1}
+.isCalCar{color:var(--sub);font-size:15px}
+#impCal{margin-top:8px;border:1.5px solid var(--line);border-radius:12px;padding:8px}
+#impCal[hidden]{display:none}
+.calHd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.calHd b{font-size:16px}
+.calNav{border:0;background:#eef1f4;border-radius:8px;width:40px;height:34px;font-size:16px;font-weight:800;padding:0}
+.calGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.calWd{font-size:11px;font-weight:800;color:var(--sub);padding:2px 0}.calWd.su{color:#c0281a}.calWd.sa{color:#1f5fbf}
+.calD{position:relative;height:40px;border:0;border-radius:8px;background:none;font-size:15px;font-weight:600;color:#b4bcc6;padding:0}
+.calD.has{background:#e4f4e8;color:#14532d;font-weight:900}
+.calD.has::after{content:"";position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#3fa862}
+.calD.today{box-shadow:inset 0 0 0 2px #1f5fbf}
+.calD.cur{background:#1b2430;color:#fff}.calD.cur::after{background:#fff}
+.calLg{display:flex;gap:12px;justify-content:center;font-size:11.5px;color:var(--sub);margin-top:6px}
+.calLg i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:3px}
+.isBox.dateOnly .isOtHd{display:none}
+.isDate{font-size:15px;font-weight:800;padding:9px 14px;border-radius:10px;border:1.5px solid #b9c3cf;background:#fff;color:var(--ink)}
+.isDate.cur{background:#1b2430;border-color:#1b2430;color:#fff}
+.isDate small{font-size:11px;font-weight:700;margin-left:4px;opacity:.8}
+.isNone{font-size:13px;color:var(--sub)}
+</style></head><body>
+<div id="exitDlg" hidden><div class="exBox"><div class="exT">アプリを離れますか？</div><div class="exS">入力した進捗はこのスマホに保存されています。</div><div class="exBtns"><button type="button" id="exStay" class="exStay">アプリに戻る</button><button type="button" id="exLeave" class="exLeave">離れる</button></div></div></div>
+<div id="pwDlg" hidden><div class="exBox"><div class="exT" id="pdT"></div><div class="exS" id="pdS"></div>
+<input type="password" id="pdOld" autocomplete="current-password" placeholder="今のログイン合言葉"><input type="password" id="pdNew" autocomplete="off"><input type="password" id="pdNew2" autocomplete="off" placeholder="もう一度入力">
+<div class="msg" id="pdMsg"></div><div class="exBtns"><button type="button" id="pdNo">やめる</button><button type="button" id="pdOk" class="exStay">変更する</button></div></div></div>
+<div id="lock" class="wrap" hidden>
+  <div class="box"><h1 style="margin:0 0 8px;font-size:18px">業務管理ログイン</h1>
+  <p class="it" id="lockHelp">このスマホ専用のログイン合言葉を入力してください。</p>
+  <input type="password" id="pw" autocomplete="current-password" placeholder="ログイン合言葉">
+  <div class="msg" id="lmsg"></div><button class="p" id="unlock" style="width:100%">ログイン</button>
+  <p class="it" id="lockHint"></p></div>
+</div>
+<div id="main" hidden>
+  <div class="bar"><div class="barTop"><div class="barTitle"><h1 id="ttl">業務管理</h1><div class="sub" id="sub"></div></div><div id="shiftTxt"></div></div></div>
+  <div class="wrap">
+    <div id="shiftRow"><button id="homeBtn" class="mini arrowBtn" aria-label="メニューへ戻る">←</button><div id="shiftIcons"><button id="sendPc" class="hbtn">📤 PCへ送る</button><button id="impHdr" class="hbtn">📥 予定を取り込む</button><button id="anon" class="mini" aria-label="匿名表示の切り替え" title="匿名表示の切り替え"></button><span class="moreWrap"><button id="moreBtn" class="mini" aria-label="その他">⋯</button><div id="moreMenu" hidden><button id="sendPcAll">📤 全件をPCへ送る</button><button id="changePw">🔑 ログイン合言葉変更</button><button id="changeSh">🔐 共通の合言葉変更</button><button id="logout">🚪 ログアウト</button></div></span></div></div>
+    <div id="toast" hidden></div>
+    <div id="impSheet" hidden><div class="isBox" id="impSheetBox"><div class="isHd"><span id="impSheetTtl">📥 予定を取り込む</span><button id="impSheetX" aria-label="閉じる">✕</button></div><div class="it isPaste">LINEでコピーしたメッセージを、下の欄を長押しして「貼り付け」してください。貼ると自動で読み込みます。</div><textarea class="isPaste" id="impSheetTa" placeholder="ここを長押し →「貼り付け」"></textarea><div class="isMsg" id="impSheetMsg"></div><div class="isOther"><div class="isOtHd">📅 他の日付を開く（保存済みのスケジュール）</div><button type="button" class="isCalRow" id="impCalBtn"><span class="isCalIc">📅</span><span id="impCalLbl"></span><span class="isCalCar" id="impCalCar">▾</span></button><div id="impCal" hidden></div></div></div></div>
+    <section id="menuView">
+      <div class="screenTitle">メニュー</div>
+      <div class="menuGrid">
+        <button class="menuCard" id="goSchedule">📋 スケジュール<small>今日の予定を開きます（未取込のときは読み込み画面）</small><span class="mcaret" id="schedCaret" hidden>▾</span></button>
+        <div id="schedOpts" hidden>
+          <button class="optBtn" id="optOpen">📋 スケジュールを読み込む<small>LINEで届いたメッセージをコピーしてから押します（日付は自動で判別）</small></button>
+          <div id="pasteBox" hidden><div class="it">コピーした内容を読み取れませんでした。下の欄に貼り付けてください（貼ると自動で読み込みます）</div><textarea id="impPaste" placeholder="LINEのメッセージをここに貼り付け"></textarea></div>
+          <div class="optCal"><label for="calPick">📅 カレンダーからスケジュールを読み込む</label><input type="date" id="calPick"></div>
+          <div class="msg" id="optMsg"></div>
+        </div>
+        <button class="menuCard" id="goReturns">📦 他社返却・他社ピックアップ<small>他社手配機材ごとの返却状況を管理</small></button>
+        <button class="menuCard menuMore" id="menuMore">⋯ その他<small>ログイン合言葉の変更・ログアウト</small></button>
+        <div id="menuMoreBox" hidden><button id="changePw2">ログイン合言葉変更</button><button id="changeSh2">共通の合言葉変更</button><button id="logout2">ログアウト</button></div>
+      </div>
+    </section>
+    <section id="scheduleView" hidden>
+    <div class="eqWrap"><div class="eqTop"><input type="search" id="eqIn" placeholder="🔍 機材名で検索" autocomplete="off"><button id="vehTog" type="button" hidden aria-pressed="false">🚗 車両別 OFF</button></div><div id="vehChips" hidden></div><div id="eqPanel" hidden></div></div>
+    <button class="backBtn" id="backMenu" hidden></button>
+    <div id="nextBar" hidden></div>
+    <div class="filterBar mainTabs" id="tabsTop"><button id="showOverview" hidden>全体一覧</button><button id="showPc" class="active">全体スケジュール</button><button data-t="引取" class="tp0">引取</button><button data-t="納品" class="tp1">納品</button></div>
+    <div class="filterBar tabs2"><button id="showProgress">進捗管理</button><button id="goReturnsFromSchedule" class="otherJump">他社返却・ピックアップ</button><span id="progressFilters" hidden><button id="showPending">未対応</button></span></div>
+    <div id="list"></div>
+    <div class="box" id="acts" hidden style="display:none!important"><div class="row" style="margin:0">
+      <button class="p" id="cpAll">PCへ進捗データを送る</button></div>
+      <div class="msg" id="cmsg" style="color:var(--ok)"></div></div>
+    <div hidden><details class="box" id="impBox"><summary><b>今日のスケジュールを読み込む</b></summary><button class="p" id="impClip" style="width:100%;margin:8px 0 4px">📋 コピーしたコードを取り込む</button><div class="it">または、下に貼り付けると自動で取り込みます</div><textarea id="imp" placeholder="LINEで届いたメッセージをそのまま貼り付け"></textarea>
+      <div class="msg" id="imsg"></div><button class="p" id="impBtn">取り込む</button></details>
+    <details><summary>試用(サンプルデータ)</summary><div class="row">
+      <button id="demo">サンプルを読み込む</button><button id="demoCode">サンプルの取込コードを作る</button></div>
+      <textarea id="dout" readonly hidden></textarea><div class="row"><button id="doutCp" hidden>コードをコピー</button><span class="it" id="dmsg"></span></div></details></div>
+    </section>
+    <section id="returnView" hidden>
+      <button class="backBtn" id="backMenu2" hidden></button>
+      <div class="screenTitle">他社返却・他社ピックアップ</div>
+      <p class="it">他社手配した機材ごとに返却状況を管理します。</p>
+      <div id="returnList"></div>
+    </section>
+  </div>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},enc=new TextEncoder(),dec=new TextDecoder();
+var PX=String.fromCharCode(79,76,81);
+var INIT_HASH='60df890bca16cbc7f3aa1140f4f4a8eeec283e028726f31c29d73184fba744c0';
+var openSet={},typeFilter='',vehFilter='',vGrp=localStorage.gp_vgrp==='1',K=null,D=null,anon=localStorage.gp_anon2==='1',page='menu',pendingOnly=false,scheduleMode='pc',AUTHKEY='gp_device_auth_v1',IC=['⬜','🚚','✅','🚪','📦','⚠️','📝'],SN=['未着手','対応中','完了','ご不在','一部未回収','不足品あり','その他'],TY=['引取','納品','その他'];
+function b64(u){var s='';for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function unb64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+async function mkKey(p){var m=await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode(PX+'-sched-v1'),iterations:200000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function initOk(p){var m=await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveBits']);var bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(PX+'-init-v1'),iterations:200000,hash:'SHA-256'},m,256)),x='';for(var i=0;i<bits.length;i++)x+=('0'+bits[i].toString(16)).slice(-2);return x===INIT_HASH}
+async function pipe(u,S){return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new S('deflate-raw'))).arrayBuffer())}
+var keyMap={v:"a",d:"b",date:"c",staff:"d",order:"e",blocks:"f",id:"g",type:"h",note:"i",dest:"j",contact:"k",free:"l",items:"m",equip:"n",qty:"o",vend:"p",q:"r",r:"s",st:"t",next:"u",e:"v",n:"w",m:"x"};
+var keyBack={};Object.keys(keyMap).forEach(function(k){keyBack[keyMap[k]]=k;});
+function compact(x,parent){if(Array.isArray(x))return x.map(function(v){return compact(v,"")});if(x&&typeof x==="object"){var y={},dict=parent!=="st"&&parent!=="n";Object.keys(x).forEach(function(k){y[dict?(keyMap[k]||k):k]=compact(x[k],k)});return y}return x}
+function expand(x,parent){if(Array.isArray(x))return x.map(function(v){return expand(v,"")});if(x&&typeof x==="object"){var y={},dict=parent!=="st"&&parent!=="n";Object.keys(x).forEach(function(k){var original=dict?(keyBack[k]||k):k;y[original]=expand(x[k],original)});return y}return x}
+async function seal(o){var raw=enc.encode(JSON.stringify(compact(o))),u=raw,f=3;if(window.CompressionStream){try{u=await pipe(raw,CompressionStream);f=2}catch(e){u=raw;f=3}}
+ var q=new Uint8Array(u.length+1);q[0]=f;q.set(u,1);var iv=crypto.getRandomValues(new Uint8Array(12));
+ var c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},K,q)),r=new Uint8Array(12+c.length);r.set(iv);r.set(c,12);return b64(r)}
+async function open(s){
+ var u;
+ try{u=unb64(s);if(!u||u.length<29)throw new Error('暗号データが短すぎます');}
+ catch(e){throw new Error('コード形式エラー：暗号コードを正しく読み取れません（'+(e.message||'形式不正')+'）');}
+ var p;
+ try{p=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},K,u.slice(12)));}
+ catch(e){throw new Error('復号エラー：合言葉が一致しないか、コードが途中で欠けています。PC側と同じ合言葉か確認してください。');}
+ var f=p[0],b=p.slice(1);
+ if(f===1||f===2){
+  if(typeof DecompressionStream==='undefined')throw new Error('展開エラー：このブラウザは圧縮データの展開に対応していません。ChromeまたはSafariを最新版に更新してください。');
+  try{b=await pipe(b,DecompressionStream);}
+  catch(e){throw new Error('展開エラー：圧縮データを展開できません（'+(e.message||'非対応形式')+'）。');}
+ }else if(f!==3){throw new Error('データ形式エラー：未対応のデータ形式です（番号 '+f+'）。');}
+ var o;
+ try{o=JSON.parse(dec.decode(b));}
+ catch(e){throw new Error('データ解析エラー：復号後のデータを読み取れません。コードが壊れている可能性があります。');}
+ try{return f===2||f===3?expand(o):o;}
+ catch(e){throw new Error('データ復元エラー：スケジュール情報の形式に問題があります。');}
+}
+function TO(){return 3600000}
+var LAST=0;function touch(){LAST=Date.now()}
+async function deriveDevice(p,salt,it){var m=await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:it,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+// 鍵そのもの・照合用の値は保存しない。合言葉が正しいかは「復号できるか」だけで判定する
+var ITER=600000;
+async function makeAuth(login,shared){var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await deriveDevice(login,salt,ITER),cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,enc.encode(shared)));localStorage[AUTHKEY]=JSON.stringify({v:2,it:ITER,salt:b64(salt),iv:b64(iv),cipher:b64(cipher)})}
+function failInfo(){try{return JSON.parse(localStorage.gp_fail)||{n:0,u:0}}catch(e){return{n:0,u:0}}}
+async function getShared(login){var f=failInfo(),w=f.u-Date.now();if(w>0)throw new Error('続けて間違えたため、あと約'+Math.ceil(w/60000)+'分お待ちください');
+ var a=JSON.parse(localStorage[AUTHKEY]),k=await deriveDevice(login,unb64(a.salt),a.it||180000),plain;
+ try{plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(a.iv)},k,unb64(a.cipher))}
+ catch(e){f.n++;f.u=f.n>=5?Date.now()+Math.min(3600000,60000*Math.pow(2,f.n-5)):0;localStorage.gp_fail=JSON.stringify(f);throw new Error('ログイン合言葉が違います')}
+ localStorage.removeItem('gp_fail');var sh=dec.decode(plain);if(a.v!==2)await makeAuth(login,sh);return sh}
+// 旧版が残した「鍵になる情報」を起動時に消し、保存名も入れ替える
+function migrate(){var old=PX.toLowerCase()+'_';Object.keys(localStorage).forEach(function(k){if(k.indexOf(old)===0){var n='gp_'+k.slice(old.length);if(localStorage[n]==null)localStorage[n]=localStorage[k];localStorage.removeItem(k)}});
+ ['gp_session','gp_last','gp_d_firstlogin_backup','gp_ts_firstlogin_backup'].forEach(function(k){localStorage.removeItem(k)});
+ try{var a=JSON.parse(localStorage[AUTHKEY]);if(a.check){delete a.check;localStorage[AUTHKEY]=JSON.stringify(a)}}catch(e){}}
+
+function purge(){var lim=172800000,now=Date.now(),t=+localStorage.gp_ts;if(localStorage.gp_d&&(!t||now-t>lim)){localStorage.removeItem('gp_d');localStorage.removeItem('gp_ts')}
+ Object.keys(localStorage).forEach(function(k){if(k.indexOf('gp_a_')!==0)return;var d=k.slice(6),ts=+localStorage['gp_at_'+d];if(!ts||now-ts>lim){localStorage.removeItem(k);localStorage.removeItem('gp_at_'+d)}})}
+function archDates(){return Object.keys(localStorage).filter(function(k){return k.indexOf('gp_a_')===0}).map(function(k){return k.slice(6)}).sort()}
+async function loadDate(d){var s=localStorage['gp_a_'+d];if(!s)return false;try{var o=await open(s);D=o;localStorage.gp_d=s;localStorage.gp_ts=o.saved||Date.now();return true}catch(e){return false}}
+async function save(){D.saved=Date.now();var s=await seal(D);localStorage.gp_d=s;localStorage.gp_ts=D.saved;if(D.date){localStorage['gp_a_'+D.date]=s;localStorage['gp_at_'+D.date]=D.saved}}
+async function load(){if(!localStorage.gp_d){D=null;return true}try{D=await open(localStorage.gp_d);return true}catch(e){return false}}
+function showLock(){ $('main').hidden=true;$('lock').hidden=false;$('pw').value='';$('pw').type='password';$('pw').placeholder='ログイン合言葉';$('unlock').textContent='ログイン';$('lockHelp').textContent=localStorage[AUTHKEY]?'このスマホ専用のログイン合言葉を入力してください。':'初回ログインは、担当者から口頭で聞いた初期合言葉を入力してください。';$('lockHint').textContent='';$('lmsg').textContent='';setupStep=0;setupShared='';setupPersonal=''}
+function lock(){K=null;D=null;openSet={};retOpen={};typeFilter='';vehFilter='';page='menu';
+ ['list','returnList','shiftTxt','nextBar','eqPanel','vehChips','impCal'].forEach(function(i){$(i).textContent=''});['imp','impSheetTa','impPaste','eqIn','dout'].forEach(function(i){$(i).value=''});
+ ['nextBar','eqPanel','impSheet','moreMenu','toast','exitDlg'].forEach(function(i){$(i).hidden=true});closePw();$('ttl').textContent='業務管理';$('sub').textContent='';showLock()}
+function mk(s){return anon&&s?s.charAt(0)+'○○':(s||'')}
+function wd(d){return new Date(d+'T00:00').toLocaleDateString('ja-JP',{month:'numeric',day:'numeric',weekday:'short'})}
+function hm(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function E(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function grpOf(id){var B=D.blocks,k=B.findIndex(function(b){return b.id===id});if(k<0)return[id];var d=(B[k].dest||'').trim();if(!d)return[id];var s=k,e=k;while(s>0&&(B[s-1].dest||'').trim()===d)s--;while(e<B.length-1&&(B[e+1].dest||'').trim()===d)e++;return B.slice(s,e+1).map(function(b){return b.id})}
+function nxHas(id){if(!D||!D.next)return false;var nb=D.next.split('|')[0];return nb===id||grpOf(id).indexOf(nb)>=0}
+function nx(key,kind){var on=(kind==='s')?(!!D.next&&D.next.indexOf('|')<0&&nxHas(key)):D.next===key,bt=E('button','nxp '+(kind==='v'?'nxs nxv':kind==='s'?'nxs':'nxb')+(on?' on':''),on?((kind==='v'||kind==='s')?'🚩設定中':'🚩 次の目的地に設定中（タップで解除）'):((kind==='v'||kind==='s')?'🚩次の目的地':'🚩 次の目的地にする'));bt.onclick=async function(e){if(e)e.stopPropagation();touch();D.next=on?'':key;await save();render();var ni=nextInfo();toast(on?'次の目的地を解除しました':ni?'次の目的地に設定しました：['+(ni.i+1)+'] '+mk(ni.b.dest):'設定しました')};return bt}
+function panel(b,s){var x=D.st[b.id],dt=x[2]||{e:[],n:{},m:''},p=E('div','pn'),a=flags(x);dt.e=dt.e||[];dt.n=dt.n||{};
+ if(a.indexOf(4)>=0||a.indexOf(5)>=0)(b.items||[]).forEach(function(it){var on=dt.e.indexOf(it.equip)>=0,l=E('label','ck'),cb=E('input');cb.type='checkbox';cb.checked=on;
+  cb.onchange=function(){touch();dt.e=dt.e.filter(function(n){return n!==it.equip});if(cb.checked)dt.e.push(it.equip);x[2]=dt;save().then(render)};
+  l.appendChild(cb);l.appendChild(document.createTextNode(' '+it.equip+' ×'+it.qty));p.appendChild(l);
+  if(on){var mi=E('input');mi.type='text';mi.placeholder='この機材のメモ';mi.value=dt.n[it.equip]||'';mi.oninput=function(){touch();dt.n[it.equip]=mi.value;x[2]=dt;save()};mi.onchange=function(){render()};p.appendChild(mi)}});
+ if(a.indexOf(4)>=0||a.indexOf(5)>=0){var ol=E('label','ck'),ocb=E('input');ocb.type='checkbox';ocb.checked=!!dt.othOn;
+  ocb.onchange=function(){touch();dt.othOn=ocb.checked;x[2]=dt;save().then(render)};ol.appendChild(ocb);ol.appendChild(document.createTextNode(' その他（上にない機材・イレギュラー）'));p.appendChild(ol);
+  if(dt.othOn){var oi=E('input');oi.type='text';oi.placeholder='内容を入力（例：ケーブル1本、箱のみ 等）';oi.value=dt.oth||'';oi.oninput=function(){touch();dt.oth=oi.value;x[2]=dt;save()};oi.onchange=function(){render()};p.appendChild(oi)}}
+ if(a.indexOf(6)>=0){var m=E('input');m.type='text';m.placeholder='内容を入力';m.value=dt.m||'';m.oninput=function(){touch();dt.m=m.value;x[2]=dt;save()};m.onchange=function(){render()};p.appendChild(m)}
+ return p}
+function cmtText(x,a){var d=x&&x[2];if(!d)return '';var p=[];if(a.indexOf(4)>=0||a.indexOf(5)>=0){var e=(d.e||[]).map(function(n){var nn=d.n&&d.n[n];return n+(nn?'（'+nn+'）':'')});if(d.othOn&&d.oth)e.push('その他：'+d.oth);if(e.length)p.push(e.join('、'))}if(a.indexOf(6)>=0&&d.m)p.push(d.m);return p.join(' ／ ')}
+function flags(x){return x&&Array.isArray(x[3])?x[3].slice():(x&&x[0]>0?[x[0]]:[])}
+function mainFlag(a){return a.length?a[0]:0}
+function renderSchedule(){
+ $('lock').hidden=true;$('main').hidden=false;$('anon').textContent=anon?'🙈':'👁';
+ $('showOverview').classList.toggle('active',scheduleMode==='overview');$('showProgress').classList.toggle('active',scheduleMode==='progress');$('showPc').classList.toggle('active',scheduleMode==='pc');document.querySelectorAll('#tabsTop button[data-t]').forEach(function(bt){bt.classList.toggle('active',bt.dataset.t===typeFilter)});$('showPending').classList.toggle('active',!!pendingOnly);$('progressFilters').hidden=scheduleMode!=='progress';
+ if(scheduleMode==='progress'){renderProgress();return}
+ if(scheduleMode==='pc'){renderPcView();return}
+ var L=$('list');L.innerHTML='';
+ if(!D){hdr();$('acts').hidden=true;$('impBox').open=true;return}
+ var n=D.blocks.length,dn=D.blocks.filter(function(b){return flags(D.st[b.id]||[0]).indexOf(2)>=0}).length;
+ hdr();$('acts').hidden=true;
+ $('impBox').open=false;
+ var grouped={},order=[];
+ D.blocks.forEach(function(b,i){if(!passF(b))return;var raw=(b.dest||'').trim(),key=raw?'dest:'+raw:'empty:'+i;if(!grouped[key]){grouped[key]={name:raw,rows:[]};order.push(key)}grouped[key].rows.push({b:b,i:i})});
+ order.forEach(function(key){var g=grouped[key],group=E('section','summaryGroup'),head=E('div','summaryHead');
+  head.appendChild(E('span','summaryGroupName',mk(g.name)||'行先未入力'));head.appendChild(E('span','summaryCount',g.rows.length+'件'));group.appendChild(head);
+  g.rows.forEach(function(entry){var b=entry.b,i=entry.i,t=Math.max(0,TY.indexOf(b.type)),row=E('div','summaryRow t'+t),side=E('div','summarySide'),main=E('div','summaryMain');
+   side.appendChild(E('span','summaryType',b.type||'その他'));row.appendChild(side);
+   var fl=flags(D.st[b.id]||[0]);if(fl.indexOf(2)>=0)row.classList.add('isDone');
+   var stx=fl.length?fl.map(function(k){return SN[k]}).join('・'):'';
+   var names=(b.items||[]).map(function(it){return (it.equip||'機材名未入力')+' ×'+(it.qty||'1')}).join(' ・ ');
+   if(b.free)names+=(names?' ／ ':'')+(anon?'特記事項あり':b.free);
+   main.appendChild(E('div','summaryItems',names||'内容未登録'));
+   if(b.note)main.appendChild(E('div','summaryNote',anon?'特記事項あり':ntxt(b)));
+   if(stx){var ch=E('span','stChip sc'+(fl.indexOf(2)>=0?'2':fl.indexOf(1)>=0?'1':'x'),(fl.indexOf(2)>=0?'✓ ':'')+stx);main.insertBefore(ch,main.firstChild)}
+   row.appendChild(main);row.style.cursor='pointer';row.setAttribute('role','button');row.setAttribute('aria-label',(b.type||'その他')+' '+(b.dest||''));
+   row.onclick=function(){scheduleMode='progress';pendingOnly=false;renderSchedule();var cd=$('list').querySelector('[data-bi="'+i+'"]');if(cd)cd.scrollIntoView({behavior:'smooth',block:'center'})};group.appendChild(row);
+  });L.appendChild(group);
+ });
+}
+function renderPcView(){
+ $('progressFilters').hidden=true;var L=$('list');L.innerHTML='';
+ if(!D){hdr();$('acts').hidden=true;$('impBox').open=true;return}
+ var n=D.blocks.length,dn=D.blocks.filter(function(b){return flags(D.st[b.id]||[0]).indexOf(2)>=0}).length;
+ hdr();$('acts').hidden=true;$('impBox').open=false;
+ L.appendChild(E('div','overviewMeta','会社名をタップすると、その予定の進捗管理の画面へ移動します'));
+ var list=[];D.blocks.forEach(function(b,bi){if(passF(b))list.push({b:b,bi:bi})});
+ var vkey=function(b){return (b.vd||'').trim()},prevV=null;
+ // 車両別ONのときだけ、車両ごとにまとめて見出しを付ける（OFFのときは元の並びのまま）
+ var hasVd=vehOn()&&list.some(function(e){return e.b.vd});
+ if(hasVd){var vo=[],vbk={};list.forEach(function(e){var k=vkey(e.b);if(!vbk[k]){vbk[k]=[];vo.push(k)}vbk[k].push(e)});
+  vo.sort(function(a,c){return (a?0:1)-(c?0:1)});list=[];vo.forEach(function(k){list=list.concat(vbk[k])})}
+ var vis=list.map(function(e){return e.b});
+ var hasCt=vis.some(function(b){return b.contact}),hasVen=vis.some(function(b){return (b.items||[]).some(function(it){return (it.vend||[]).length})});
+ var cols=[['車両','c1',false],['特記事項','c2',true],['受渡／<br>引取','c3',true],['デリバリー先名','c4',true],['担当者様','c5',hasCt],['機材名','c6',true],['個数','c7',true],['手配先','c8',hasVen],['個数','c7',hasVen]];
+ var wrap=E('div','pcWrap'),tb=E('table','pcTbl'),th=E('tr');
+ var ncols=0;cols.forEach(function(h){if(!h[2])return;ncols++;var x=E('th',h[1]);x.innerHTML=h[0];th.appendChild(x)});
+ var hd=E('thead');hd.appendChild(th);tb.appendChild(hd);var body=E('tbody');
+ var gInfo={};(function(){var k=0;while(k<vis.length){var d0=(vis[k].dest||'').trim(),m=k+1,sp=Math.max(1,(vis[k].items||[]).length);if(d0)while(m<vis.length&&(vis[m].dest||'').trim()===d0&&(!hasVd||vkey(vis[m])===vkey(vis[k]))){sp+=Math.max(1,(vis[m].items||[]).length);m++}
+  for(var q=k;q<m;q++)gInfo[vis[q].id]={first:q===k,span:sp,n:m-k};k=m}})();
+ list.forEach(function(en){var b=en.b,bi=en.bi;var t=Math.max(0,TY.indexOf(b.type)),items=(b.items&&b.items.length)?b.items:[{equip:'',qty:'',vend:[]}],rs=items.length,x=D.st[b.id]||[0,''],a=flags(x).filter(function(k){return k>0}),done=a.indexOf(2)>=0;
+  if(hasVd&&vkey(b)!==prevV){prevV=vkey(b);var vr=E('tr','pcVrow '+vcls(prevV)),vc=E('td','','🚗 '+(prevV||'車両未設定'));vc.colSpan=ncols;vr.appendChild(vc);body.appendChild(vr)}
+  var blkRows=[],isInt=!done&&a.some(function(k){return k>=3});
+  items.forEach(function(it,ii){var tr=E('tr','pt'+t+(done?' pdone':''));blkRows.push(tr);
+   if(ii===0){
+    var go=function(){jumpStatus(bi)};
+    var c2=E('td','pcBlk pcNote',(b.type==='その他'&&b.free)?(anon?'(記入あり)':b.free):(anon&&b.note&&b.note!=='伝処理のみ'?'特記事項あり':ntxt(b)));c2.rowSpan=rs;tr.appendChild(c2);
+    var isNxB=nxHas(b.id)&&a.indexOf(2)<0,c3=E('td','pcBlk pcType'+(isNxB?' isNx':''));c3.rowSpan=rs;c3.onclick=go;c3.appendChild(E('div','pcTypeChip',b.type||'その他'));
+    if(isNxB)c3.appendChild(E('div','pcNx','🚩次'));if(a.indexOf(2)<0&&a.some(function(k){return k>=3}))(function(){var iv=E('div','pcInt');iv.appendChild(E('span','','一次'));iv.appendChild(E('span','','対応中'));c3.appendChild(iv)})();a.forEach(function(k){c3.appendChild(E('div','pcSt',(k===2?'✅':'')+SN[k]))});if(a.length&&x[1])c3.appendChild(E('div','pcSt pcTm',x[1]));tr.appendChild(c3);
+    var gi=gInfo[b.id]||{first:true,span:rs,n:1};if(gi.first){var c4=E('td','pcBlk pcDest'+(gi.n>1?' pcGrp':''),mk(b.dest)||'');c4.rowSpan=gi.span;c4.onclick=go;if(gi.n>1){c4.appendChild(E('div','pcGcnt',gi.n+'件'));var gk=list.findIndex(function(e){return e.b.id===b.id}),mixed=false;for(var q=gk;q<gk+gi.n&&q<list.length;q++)if(flags(D.st[list[q].b.id]||[0]).indexOf(2)<0)mixed=true;if(mixed)c4.classList.add('grpMixed')}tr.appendChild(c4)}
+    if(hasCt){var c5=E('td','pcBlk',b.contact?(anon?'○○様':b.contact):'');c5.rowSpan=rs;tr.appendChild(c5)}}
+   tr.appendChild(E('td','pcEq eq'+t,it.equip||''));tr.appendChild(E('td','pcQty eq'+t,it.qty||''));
+   if(hasVen){var vtd=E('td','pcVen'),qtd=E('td','pcQty pcVenQ');(it.vend||[]).forEach(function(v){var vd=E('div','pcVl',anon?'他社手配':v.v);if(!anon){vd.onclick=function(){openVendor(((v.v||'手配先未入力').trim())||'手配先未入力',b.type)}}vtd.appendChild(vd);qtd.appendChild(E('div','',v.q||''))});tr.appendChild(vtd);tr.appendChild(qtd)}
+   body.appendChild(tr)});
+  // 一次対応中：その予定の行全体をオレンジの細い線で囲む
+  if(isInt){var C='#e08a00',W='2px',last=blkRows.length-1;
+   blkRows.forEach(function(tr,ri){var cells=[].slice.call(tr.children);cells.forEach(function(td,ci){
+    if(td.classList.contains('pcDest')&&td.rowSpan>blkRows.length)return;
+    var sh=[];if(ri===0)sh.push('inset 0 '+W+' 0 '+C);if(ri===last||(ri===0&&td.rowSpan>=blkRows.length))sh.push('inset 0 -'+W+' 0 '+C);
+    if(ri===0&&ci===0)sh.push('inset '+W+' 0 0 '+C);if(ci===cells.length-1)sh.push('inset -'+W+' 0 0 '+C);
+    if(td.classList.contains('isNx'))sh.push('inset 5px 0 0 #c0281a');
+    if(sh.length)td.style.setProperty('box-shadow',sh.join(','),'important');td.classList.add('intBg')})})}
+ });
+ tb.appendChild(body);wrap.appendChild(tb);L.appendChild(wrap)}
+function renderProgress(){$('lock').hidden=true;$('main').hidden=false;$('anon').textContent=anon?'🙈':'👁';
+ var L=$('list');L.innerHTML='';
+ if(!D){hdr();$('acts').hidden=true;return}
+ var n=D.blocks.length,dn=D.blocks.filter(function(b){return flags(D.st[b.id]||[0]).indexOf(2)>=0}).length;
+ hdr();$('acts').hidden=false;
+ function mkCard(b,i,grp){var x=D.st[b.id]||[0,'',null],a=flags(x),s=mainFlag(a),tm=x[1]||'',t=Math.max(0,TY.indexOf(b.type)),act=a.filter(function(k){return k>0});
+  var isOpen=!!openSet[b.id],isNx=nxHas(b.id);
+  var c=E('div','card t'+t+(a.indexOf(2)>=0?' done':'')+(isNx?' isnx':'')+(isOpen?' open':'')),hd=E('div','chead');c.dataset.bi=i;
+  hd.setAttribute('role','button');hd.setAttribute('aria-expanded',isOpen?'true':'false');
+  var l1=E('div','cl1');l1.appendChild(E('span','no','['+(i+1)+']'));l1.appendChild(E('span','ty ty'+t,b.type||''));
+  if(grp){var sm=(b.contact?(anon?'○○様':b.contact)+' ・ ':'')+(b.items||[]).map(function(it){return it.equip+' ×'+it.qty}).join('、');l1.appendChild(E('span','cdest cdsub',isOpen?(b.contact?(anon?'○○様':b.contact):''):sm))}else l1.appendChild(E('span','cdest',mk(b.dest)+(b.contact?' '+(anon?'○○様':b.contact):'')));
+  l1.appendChild(nx(b.id,'s'));
+  if(act.length){var done=act.indexOf(2)>=0;l1.appendChild(E('span','stChip '+(done?'sc2':act.indexOf(1)>=0?'sc1':'scx'),(done?'✓ ':'')+act.map(function(k){return SN[k]}).join('・')))}
+  l1.appendChild(E('span','caret',isOpen?'▾':'▸'));hd.appendChild(l1);
+  var l2=E('div','cl2');if(D.mark&&D.mark[b.id])l2.appendChild(E('span','nw',D.mark[b.id]===1?'追加':'変更'));
+  if(b.note)l2.appendChild(E('span','note'+(b.note==='伝処理のみ'?' denOnly':''),anon&&b.note!=='伝処理のみ'?'特記事項あり':ntxt(b)));
+  var ct=cmtText(x,a);if(ct)l2.appendChild(E('div','cmtRed',ct));
+  if(l2.children.length)hd.appendChild(l2);
+  hd.onclick=function(){if(openSet[b.id])delete openSet[b.id];else openSet[b.id]=1;renderProgress()};
+  c.appendChild(hd);
+  if(isOpen){var bd=E('div','cbody');
+   if(b.free)bd.appendChild(E('div','note',anon?'(記入あり)':b.free));
+   (b.items||[]).forEach(function(it,ii){var r=E('div','eqr');r.appendChild(E('span','en',it.equip));r.appendChild(E('span','eqn','×'+it.qty));bd.appendChild(r);
+    (it.vend||[]).forEach(function(v,vi){var d2=E('div','it vline');var vsp=E('span','ven');vsp.appendChild(document.createTextNode('⚠他社手配'+(anon?'':':')));if(!anon){var vl=E('span','venLink',v.v||'手配先未入力');vl.onclick=function(e){e.stopPropagation();openVendor(((v.v||'手配先未入力').trim())||'手配先未入力',b.type)};vsp.appendChild(vl)}vsp.appendChild(document.createTextNode(' ×'+v.q));d2.appendChild(vsp);d2.appendChild(nx(b.id+'|'+ii+'|'+vi,'v'));bd.appendChild(d2)})});
+   var g=E('div','seg');SN.forEach(function(nm,k){if(k===0)return;var bt=E('button',a.indexOf(k)>=0?'on'+k:'',nm);bt.onclick=function(){setS(b.id,k)};g.appendChild(bt)});bd.appendChild(g);
+   var detail=a.filter(function(k){return k>=4&&k<=6;});if(detail.length)bd.appendChild(panel(b,Math.max.apply(null,detail)));if(a.length&&tm)bd.appendChild(E('div','tm',act.map(function(k){return SN[k]}).join('・')+' '+tm));
+   c.appendChild(bd)}
+  return c}
+ var vis=[];D.blocks.forEach(function(b,i){var a=flags(D.st[b.id]||[0]);if(pendingOnly&&a.length)return;if(!passF(b))return;vis.push({b:b,i:i})});
+ var k=0;while(k<vis.length){var d0=(vis[k].b.dest||'').trim(),m=k+1;if(d0)while(m<vis.length&&(vis[m].b.dest||'').trim()===d0)m++;
+  if(m-k>=2){var gp=E('div','cgroup'),gh=E('div','cghd'),dn2=0;for(var q=k;q<m;q++)if(flags(D.st[vis[q].b.id]||[0]).indexOf(2)>=0)dn2++;
+   gh.appendChild(E('span','cgname',mk(vis[k].b.dest)));gh.appendChild(E('span','cgcnt',(m-k)+'件'+(dn2?' ・ 完了 '+dn2:'')));gp.appendChild(gh);
+   for(var q2=k;q2<m;q2++)gp.appendChild(mkCard(vis[q2].b,vis[q2].i,true));L.appendChild(gp)}
+  else L.appendChild(mkCard(vis[k].b,vis[k].i,false));k=m}}
+function render(){ $('lock').hidden=true;$('main').hidden=false;$('anon').textContent=anon?'🙈':'👁';showPage(page)}
+
+function vehOn(){return vGrp&&!anon&&vehOpts().length>0}
+function passF(b){return (!typeFilter||b.type===typeFilter)&&(!vehOn()||!vehFilter||(b.vd||'').trim()===vehFilter)}
+function vcls(v){v=String(v||'').normalize('NFKC');if(/^NV200/i.test(v))return 'vc-nv';if(/^レンタカー\s*2/.test(v))return 'vc-r2';if(/^レンタカー/.test(v))return 'vc-r1';return ''}
+function vehOpts(){var s=[];if(D)D.blocks.forEach(function(b){var v=(b.vd||'').trim();if(v&&s.indexOf(v)<0)s.push(v)});return s}
+function drawVeh(){var o=vehOpts(),tg=$('vehTog'),ch=$('vehChips');if(vehFilter&&(!vehOn()||o.indexOf(vehFilter)<0))vehFilter='';
+ if(anon||!D||!o.length){tg.hidden=true;ch.hidden=true;ch.innerHTML='';return}
+ tg.hidden=false;tg.textContent=vGrp?'🚗 車両別 ON':'🚗 車両別 OFF';tg.classList.toggle('on',vGrp);tg.setAttribute('aria-pressed',vGrp?'true':'false');
+ ch.innerHTML='';ch.hidden=!vGrp;if(!vGrp)return;
+ [''].concat(o).forEach(function(v){var b=E('button','vChip '+(v?vcls(v):'')+(vehFilter===v?' cur':(vehFilter?' dim':'')),v||'全車両');b.type='button';
+  b.onclick=function(){touch();vehFilter=(vehFilter===v)?'':v;drawVeh();if(page==='schedule')renderSchedule()};ch.appendChild(b)})}
+$('vehTog').onclick=function(){touch();vGrp=!vGrp;localStorage.gp_vgrp=vGrp?'1':'0';if(!vGrp)vehFilter='';drawVeh();if(page==='schedule')renderSchedule()};
+function nextInfo(){if(!D||!D.next)return null;var a=D.next.split('|'),i=D.blocks.findIndex(function(b){return b.id===a[0]});if(i<0)return null;return{i:i,b:D.blocks[i],ven:a.length===3}}
+function updNext(){var nb=$('nextBar'),n=nextInfo();if(!n||page!=='schedule'){nb.hidden=true;return}nb.hidden=false;nb.innerHTML='';var bt=E('button','nextPill');bt.appendChild(E('span','nl1','🚩 次の目的地'));bt.appendChild(E('span','nl2','['+(n.i+1)+'] '+(n.b.type||'')+' '+mk(n.b.dest)+(n.ven?'（他社手配）':'')));bt.onclick=function(){jumpStatus(n.i)};nb.appendChild(bt)}
+function hdr(){updNext();drawVeh();var n=D?D.blocks.length:0,dn=D?D.blocks.filter(function(b){return flags(D.st[b.id]||[0]).indexOf(2)>=0}).length:0;
+ $('ttl').textContent=D?wd(D.date):'スケジュール';$('sub').textContent=D?'全'+n+'件 ・ 完了 '+dn+'件':'データなし';
+ var box=$('shiftTxt');box.innerHTML='';if(D&&D.staff)D.staff.split('／').forEach(function(s){s=s.trim();if(!s)return;var m=s.match(/^(\S+)\s+(.*)$/),l=E('div','shl');if(m){l.appendChild(E('b','sht',m[1]));l.appendChild(E('span','shn',m[2]))}else l.appendChild(E('span','shn',s));box.appendChild(l)});
+ document.querySelector('.barTitle').classList.toggle('tap',page!=='menu'&&!!D);$('shiftIcons').hidden=page==='menu';$('shiftRow').hidden=page==='menu';if(page==='menu')$('moreMenu').hidden=true}
+function showPage(which){if(page==='returns'&&which!=='returns')retOpen={};page=which;hdr();if(which==='menu'){$('schedOpts').hidden=true;$('schedCaret').textContent='▾';$('menuMoreBox').hidden=true;refreshOpts()}$('menuView').hidden=which!=='menu';$('scheduleView').hidden=which!=='schedule';$('returnView').hidden=which!=='returns';$('homeBtn').style.display=which==='menu'?'none':'';if(which==='schedule')renderSchedule();if(which==='returns')renderReturns()}
+var retOpen={};
+function renderReturns(){
+ var root=$('returnList');root.innerHTML='';
+ if(!D||!D.blocks){root.appendChild(E('p','it','スケジュールが読み込まれていません。先にスケジュールを取り込んでください。'));return}
+ D.vret=D.vret||{};var count=0;
+ var SEC=[{t:'引取',label:'返却（引取）',cls:'rs0',ok:'返却済み',todo:'返却済みにする',undo:'未返却に戻す'},{t:'納品',label:'ピックアップ（納品）',cls:'rs1',ok:'ピックアップ済み',todo:'ピックアップ済みにする',undo:'未ピックアップに戻す'},{t:'*',label:'その他',cls:'rs2',ok:'完了',todo:'完了にする',undo:'未完了に戻す'}];
+ SEC.forEach(function(sec){
+  var groups={},n=0;
+  D.blocks.forEach(function(b,i){if(sec.t==='*'?(b.type==='引取'||b.type==='納品'):b.type!==sec.t)return;
+   (b.items||[]).forEach(function(it,ii){(it.vend||[]).forEach(function(v,vi){
+    n++;count++;var company=(v.v||'手配先未入力').trim()||'手配先未入力',g=groups[company]||(groups[company]={items:{},rows:[]}),qty=parseFloat(String(v.q||'1').replace(/[^0-9.\-]/g,''));if(!isFinite(qty))qty=1;
+    var equip=it.equip||'機材名未入力',eg=g.items[equip]||(g.items[equip]={qty:0,unitCount:0});eg.qty+=qty;eg.unitCount++;
+    g.rows.push({b:b,i:i,it:it,ii:ii,v:v,vi:vi,key:b.id+'|'+ii+'|'+vi,qty:qty});
+   })})});
+  if(!n)return;
+  D.vcol=D.vcol||{};var isDone=function(k){return !!(D.vret[k]||D.vcol[k])};
+  var done0=0;Object.keys(groups).forEach(function(c){groups[c].rows.forEach(function(r){if(isDone(r.key))done0++})});
+  var sc=E('section','retSec '+sec.cls+(done0===n?' allDone':'')),sh=E('div','retSecHd');sh.appendChild(E('span','retSecTitle',sec.label));sh.appendChild(E('span','retSecCnt',done0+' / '+n+' 件'));sc.appendChild(sh);
+  Object.keys(groups).sort().forEach(function(company){var g=groups[company],total=g.rows.reduce(function(a,r){return a+r.qty},0),done=g.rows.filter(function(r){return isDone(r.key)}).length;
+   var details=E('details','companyGroup'+(done===g.rows.length?' allDone':'')),summary=E('summary','',company),totalLabel=E('span','companyTotal','合計 '+total+' 点 ・ '+(sec.t==='引取'?'返却・回収済み':sec.ok)+' '+done+'/'+g.rows.length+'件');details.dataset.company=company;details.dataset.sec=sec.t;var ok2=sec.t+'|'+company;if(retOpen[ok2])details.open=true;details.addEventListener('toggle',function(){if(details.open)retOpen[ok2]=1;else delete retOpen[ok2]});summary.appendChild(totalLabel);
+   var preview=Object.keys(g.items).sort().map(function(equip){return equip+' ×'+g.items[equip].qty}).join(' ／ ');
+   summary.appendChild(E('span','companyPreview','機材：'+preview));details.appendChild(summary);
+   var body=E('div','companyBody');Object.keys(g.items).sort().forEach(function(equip){var x=g.items[equip];body.appendChild(E('div','companyEquip',equip+'　×'+x.qty+(x.unitCount>1?'（'+x.unitCount+'明細）':'')))});
+   g.rows.forEach(function(r){var ret=!!D.vret[r.key],col=!!D.vcol[r.key],done=ret||col,card=E('div','returnRow'+(done?' doneReturn':''));
+    card.appendChild(E('div','hd',wd(D.date)+' ・ ['+(r.i+1)+'] '+(r.b.type||'')));
+    var dd=E('div','dest retDest',mk(r.b.dest));dd.onclick=function(){jumpStatus(r.i)};card.appendChild(dd);
+    card.appendChild(E('div','it eqln eq'+Math.max(0,TY.indexOf(r.b.type)),(r.it.equip||'機材名未入力')+'　×'+r.qty));
+    var bw=E('div','retBtns'),btn=E('button','returnBtn'+(ret?' p':''),ret?'✓ '+sec.ok:sec.todo);
+    btn.onclick=async function(){touch();D.vret=D.vret||{};D.vret[r.key]=!D.vret[r.key];await save();renderReturns()};bw.appendChild(btn);
+    // 引取（返却）のときは「回収済み／別日返却機材」も選べる。どちらかが押されていればグレー表示
+    if(sec.t==='引取'){var cb=E('button','returnBtn'+(col?' colOn':''),col?'✓ 回収済み / 別日返却':'回収済み / 別日返却機材');
+     cb.onclick=async function(){touch();D.vcol=D.vcol||{};D.vcol[r.key]=!D.vcol[r.key];await save();renderReturns()};bw.appendChild(cb)}
+    card.appendChild(bw);body.appendChild(card);
+   });
+   details.appendChild(body);sc.appendChild(details);
+  });
+  root.appendChild(sc);
+ });
+ if(!count)root.appendChild(E('p','it','他社手配の機材はありません。'));
+}
+async function setS(id,k){touch();if(D.mark)delete D.mark[id];var o=D.st[id]||[0,'',null],a=flags(o),was=a.indexOf(k)>=0;if(was){a=a.filter(function(v){return v!==k})}else{a.push(k)}a.sort(function(x,y){return x-y});var tm=a.length?hm():'';D.st[id]=[mainFlag(a),tm,o[2]||null,a];if(k===2&&!was&&D.next&&D.next.split('|')[0]===id)D.next='';await save();render()}
+function report(){return summaryText(null)}
+// ---- LINEに送る文章：番号と件数だけ（会社名・機材名・メモは暗号コードの中だけに入れる） ----
+
+function summaryText(chg){var N=D.blocks.length,dn=0,warn=[];
+ D.blocks.forEach(function(b,i){var x=D.st[b.id]||[0,''],a=flags(x);if(a.indexOf(2)>=0){dn++;return}
+  if(a.some(function(k){return k>=3})){warn.push('・['+(i+1)+'] '+(b.type||'')+'：'+a.filter(function(k){return k>0}).map(function(k){return SN[k]}).join('・'))}});
+ var t='【'+wd(D.date)+' 進捗 '+hm()+'】完了 '+dn+'／'+N+'件'+(N-dn>0?'（残り'+(N-dn)+'件）':'');
+ var ni=nextInfo();if(ni)t+='\n▶次：['+(ni.i+1)+']'+(ni.ven?'（他社手配）':'');
+ if(warn.length)t+='\n⚠要確認\n'+warn.join('\n');
+ var vt=0,vd=0;D.blocks.forEach(function(b){(b.items||[]).forEach(function(it,ii){(it.vend||[]).forEach(function(v,vi){var k=b.id+'|'+ii+'|'+vi;vt++;if((D.vret&&D.vret[k])||(D.vcol&&D.vcol[k]))vd++})})});
+ if(vt)t+='\n他社返却 '+vd+'／'+vt+'件済';
+ if(chg)t+='\n'+chg;
+ return t}
+// ---- 前回送った内容との差分だけをコードにする ----
+function buildRep(full){var S=D.sent||{st:{},vret:{},vcol:{},next:''},o={v:1,r:1,date:D.date,st:{},vret:{},vcol:{}},n=0,ids=[];
+ Object.keys(D.st||{}).forEach(function(id){var j=JSON.stringify(D.st[id]);if(full||S.st[id]!==j){o.st[id]=D.st[id];n++;var bi=D.blocks.findIndex(function(b){return b.id===id});if(bi>=0)ids.push(bi+1)}});
+ ['vret','vcol'].forEach(function(f){var cur=D[f]||{},old=S[f]||{},ks={};Object.keys(cur).concat(Object.keys(old)).forEach(function(k){ks[k]=1});
+  Object.keys(ks).forEach(function(k){if(full){if(cur[k])o[f][k]=true}else if(!!cur[k]!==!!old[k]){o[f][k]=!!cur[k];n++}})});
+ if(full||(D.next||'')!==(S.next||'')){o.next=D.next||'';if(!full)n++}
+ if(!full)o.d=1;
+ ids.sort(function(a,b){return a-b});
+ return {o:o,n:n,label:full?'（全件）':'変更'+n+'件'+(ids.length?'（'+ids.map(function(x){return '['+x+']'}).join('')+'）':'')}}
+function markSent(){var st={};Object.keys(D.st||{}).forEach(function(id){st[id]=JSON.stringify(D.st[id])});D.sent={st:st,vret:JSON.parse(JSON.stringify(D.vret||{})),vcol:JSON.parse(JSON.stringify(D.vcol||{})),next:D.next||''}}
+async function sendToPc(full){touch();if(!D){toast('スケジュールがありません',1);return}
+ try{var r=buildRep(full);if(!full&&!r.n){toast('前回送ってから変更はありません（全部送り直すときは「⋯」→「全件をPCへ送る」）',1);return}
+  var text=summaryText(r.label)+'\n'+PX+'1R:'+await seal(r.o);
+  // 共有ボタンが使える環境（ホーム画面アプリなど）では、共有シートからそのままLINEへ送れる
+  if(navigator.share&&window.isSecureContext&&location.protocol==='https:'){
+   try{await navigator.share({text:text});markSent();await save();toast('送信しました'+(full?'（全件）':'（変更'+r.n+'件）'));return}
+   catch(e){if(e&&e.name==='AbortError'){toast('送信をやめました（「PCへ送る」でもう一度送れます）',1);return}}}
+  await copy(text,'toast');markSent();await save();
+  toast('コピーしました'+(full?'（全件）':'（変更'+r.n+'件）')+'。LINEに貼り付けてPCへ送ってください')}catch(e){toast('エラー: '+(e&&e.message||e),1)}}
+async function copy(t,m){try{await navigator.clipboard.writeText(t);setTimeout(function(){navigator.clipboard.writeText(' ').catch(function(){})},60000)}catch(e){var a=E('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
+ $(m||'cmsg').textContent='コピーしました(約1分後にクリップボードを自動で空にします)'}
+var SAMPLE={v:1,date:new Date(Date.now()+864e5).toISOString().slice(0,10),staff:'10時〜:担当A・担当B／12時〜:担当C',blocks:[
+ {id:'b1',type:'引取',note:'時間指定 10:00',dest:'○○スタジオ',contact:'山田',items:[{equip:'FX6',qty:'2'},{equip:'Vマウントアダプター',qty:'2'}]},
+ {id:'b2',type:'納品',note:'ご来店',dest:'△△放送',contact:'佐藤',items:[{equip:'PXW-Z200',qty:'1'},{equip:'ワイコン',qty:'1',vend:[{v:'□□レンタル',q:'1'}]}]},
+ {id:'b3',type:'その他',note:'返送帰着',dest:'◇◇映像',contact:'鈴木',free:'三脚3本 返却確認',items:[{equip:'三脚',qty:'3'}]}]};
+var setupStep=0,setupShared='',setupPersonal='';
+$('unlock').onclick=async function(){
+ var p=$('pw').value;if(!p)return;
+ $('lmsg').textContent='確認中…';
+ try{
+  if(localStorage[AUTHKEY]){
+   var shared=await getShared(p);
+   K=await mkKey(shared);
+   if(!(await load())){K=null;throw new Error('保存済みデータを開けません。PC版と同じ暗号化用合言葉か確認してください');}
+   $('pw').value='';touch();render();return;
+  }
+  if(setupStep===0){
+   if(!(await initOk(p)))throw new Error('初期ログイン合言葉が違います。担当者から口頭で聞いた合言葉を入力してください。');
+   setupStep=1;$('pw').value='';$('pw').placeholder='PC版と同じ暗号化用合言葉';
+   $('pw').autocomplete='off';$('lockHelp').textContent='次に、PCとの連携に使っている共通の暗号化用合言葉を入力してください。';
+   $('lockHint').textContent='入力欄はこの一つだけです。';$('unlock').textContent='次へ';
+   $('lmsg').textContent='初期ログインを確認しました。続けて入力してください。';return;
+  }
+  if(setupStep===1){
+   if(await initOk(p))throw new Error('初期合言葉と同じものは使えません。PC版の共通の合言葉を入力してください。');
+   if(p.length<12&&!confirm('共通の合言葉が短いため、解読されるおそれがあります（12文字以上をおすすめ）。\nこのまま続けますか？'))throw new Error('PC版で合言葉を長いものに変えてから、もう一度入力してください。');
+   setupShared=p;K=await mkKey(setupShared);D=null;
+   if(localStorage.gp_d&&!(await load())){if(!confirm('このスマホに残っているデータを、この合言葉では開けません。\nデータを消して続けますか？'))throw new Error('共通の合言葉をもう一度入力してください。');localStorage.removeItem('gp_d');localStorage.removeItem('gp_ts');D=null}
+   setupStep=2;$('pw').value='';$('pw').placeholder='新しいスマホ専用ログイン合言葉';
+   $('pw').autocomplete='new-password';$('lockHelp').textContent='最後に、このスマホ専用のログイン合言葉を設定してください（8文字以上）。';
+   $('lockHint').textContent='この合言葉は、このスマホでログインするときに使います。';$('unlock').textContent='次へ';
+   $('lmsg').textContent='共通の合言葉を受け付けました。専用合言葉を設定してください。';return;
+  }
+  if(setupStep===2){
+   if(p.length<8)throw new Error('スマホ専用ログイン合言葉は8文字以上にしてください。');if(p===setupShared)throw new Error('共通の合言葉とは別のものにしてください。');
+   setupPersonal=p;setupStep=3;$('pw').value='';$('pw').placeholder='新しい合言葉をもう一度入力';
+   $('lockHelp').textContent='確認のため、設定したスマホ専用ログイン合言葉をもう一度入力してください。';
+   $('lockHint').textContent='同じ合言葉を入力してください。';$('unlock').textContent='設定してログイン';return;
+  }
+  if(p!==setupPersonal)throw new Error('合言葉が一致しません。もう一度入力してください。');
+  await makeAuth(setupPersonal,setupShared);setupShared='';setupPersonal='';$('pw').value='';
+  touch();render();
+ }catch(e){K=null;$('lmsg').textContent=e.message||'ログインできませんでした'}
+};
+$('pw').onkeydown=function(e){if(e.key==='Enter')$('unlock').onclick()};
+$('anon').onclick=function(){anon=!anon;localStorage.gp_anon2=anon?'1':'0';render()};
+$('logout').onclick=lock;
+$('homeBtn').onclick=function(){$('moreMenu').hidden=true;showPage('menu')};
+$('moreBtn').onclick=function(){$('moreMenu').hidden=!$('moreMenu').hidden};
+document.addEventListener('click',function(e){if(!$('moreMenu').hidden&&!e.target.closest('#moreMenu')&&e.target.id!=='moreBtn')$('moreMenu').hidden=true});
+function refreshOpts(){$('calPick').removeAttribute('min');$('calPick').removeAttribute('max')}
+function todayIso(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+// スケジュール：今日の予定が保存済みならそのまま開く。なければ取り込み画面を出す
+$('goSchedule').onclick=async function(){touch();var t=todayIso();
+ if((D&&D.date===t)||(await loadDate(t))){scheduleMode='pc';typeFilter='';vehFilter='';showPage('schedule');return}
+ openImpSheet('今日（'+wd(t)+'）のスケジュールはまだ読み込まれていません。')};
+function codeId(c){return c.length+':'+c.slice(0,40)}
+var toastT;function toast(m,bad){var e=$('toast');e.textContent=m;e.className=bad?'bad':'';e.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){e.hidden=true},3200)}
+async function runImport(tx,say){var m=(tx||'').match(/[A-Z]{3}1\s*[:：]\s*([A-Za-z0-9_-]+)/i);
+ if(!m){say('コピーした内容に、スケジュールのコードが見つかりません。LINEのメッセージを長押しして「コピー」してから、もう一度押してください',1);return false}
+ $('imp').value=tx;var ok=await $('impBtn').onclick();
+ if(ok){scheduleMode='pc';typeFilter='';vehFilter='';showPage('schedule');say(wd(D.date)+'のスケジュールを読み込みました（全'+D.blocks.length+'件）');return true}
+ say($('imsg').textContent||'読み込めませんでした',1);return false}
+async function loadClip(say){var tx='',fail=false;try{tx=await navigator.clipboard.readText()}catch(e){fail=true}
+ if(fail||!tx){$('pasteBox').hidden=false;say('',0);return false}
+ $('pasteBox').hidden=true;return runImport(tx,say)}
+$('optOpen').onclick=async function(){touch();var om=$('optMsg');om.style.color='';om.textContent='';await loadClip(function(s,bad){om.style.color=bad?'':'var(--ok)';om.textContent=s})};
+$('impPaste').addEventListener('input',function(){var v=this.value,self=this;if(!/[A-Z]{3}1\s*[:：]/i.test(v))return;var om=$('optMsg');runImport(v,function(s,bad){om.style.color=bad?'':'var(--ok)';om.textContent=s}).then(function(ok){if(ok)self.value=''})});
+// ---- 保存済みの日付に印が付くカレンダー ----
+var calY=0,calM=0;
+function drawSheetDates(open){var base=(D&&D.date)||todayIso();$('impCalLbl').textContent=(D&&D.date&&page==='schedule')?wd(D.date)+'（表示中）':'日付を選ぶ';
+ calY=+base.slice(0,4);calM=+base.slice(5,7)-1;$('impCal').hidden=!open;$('impCalCar').textContent=open?'▴':'▾';if(open)drawCal()}
+function drawCal(){var box=$('impCal'),ds=archDates(),has={},cur=(D&&D.date&&page==='schedule')?D.date:'',td=todayIso();ds.forEach(function(d){has[d]=1});box.innerHTML='';
+ var hd=E('div','calHd'),pv=E('button','calNav','◀'),nx=E('button','calNav','▶');pv.type=nx.type='button';
+ pv.onclick=function(){calM--;if(calM<0){calM=11;calY--}drawCal()};nx.onclick=function(){calM++;if(calM>11){calM=0;calY++}drawCal()};
+ hd.appendChild(pv);hd.appendChild(E('b','',calY+'年'+(calM+1)+'月'));hd.appendChild(nx);box.appendChild(hd);
+ var g=E('div','calGrid');['日','月','火','水','木','金','土'].forEach(function(w,i){g.appendChild(E('div','calWd'+(i===0?' su':i===6?' sa':''),w))});
+ var first=new Date(calY,calM,1).getDay(),days=new Date(calY,calM+1,0).getDate();for(var i=0;i<first;i++)g.appendChild(E('div'));
+ for(var d=1;d<=days;d++)(function(d){var iso=calY+'-'+('0'+(calM+1)).slice(-2)+'-'+('0'+d).slice(-2),b=E('button','calD'+(has[iso]?' has':'')+(iso===cur?' cur':'')+(iso===td?' today':''),String(d));b.type='button';
+  b.onclick=function(){openSaved(iso)};g.appendChild(b)})(d);
+ box.appendChild(g);
+ var lg=E('div','calLg');lg.innerHTML='<span><i style="background:#e4f4e8;border:1px solid #3fa862"></i>保存済み</span><span><i style="box-shadow:inset 0 0 0 2px #1f5fbf"></i>今日</span><span><i style="background:#1b2430"></i>表示中</span>';box.appendChild(lg);
+ if(!ds.length)box.appendChild(E('div','isNone','このスマホに保存されているスケジュールはありません（保存期間は2日間です）'))}
+async function openSaved(d){var m=$('impSheetMsg');touch();
+ if(D&&D.date===d&&page==='schedule'){closeImpSheet();return}
+ if(await loadDate(d)){closeImpSheet();scheduleMode='pc';typeFilter='';vehFilter='';showPage('schedule');toast(wd(d)+'のスケジュールを開きました')}
+ else{m.textContent=wd(d)+'のスケジュールはこのスマホに保存されていません。LINEのコードを貼り付けて読み込んでください';m.className='isMsg bad'}}
+$('impCalBtn').onclick=function(){var c=$('impCal');c.hidden=!c.hidden;$('impCalCar').textContent=c.hidden?'▾':'▴';if(!c.hidden)drawCal()};
+function openImpSheet(msg,bad){var s=$('impSheet'),ta=$('impSheetTa'),m=$('impSheetMsg');$('impSheetBox').classList.remove('dateOnly');$('impSheetTtl').textContent='📥 予定を取り込む';ta.value='';m.textContent=msg||'';m.className='isMsg'+(bad?' bad':'');drawSheetDates();s.hidden=false}
+// 左上の日付を押すと、保存済みの他の日付を選べる
+function openDateSheet(){var m=$('impSheetMsg');$('impSheetBox').classList.add('dateOnly');$('impSheetTtl').textContent='📅 他の日付を開く';$('impSheetTa').value='';m.textContent='';m.className='isMsg';drawSheetDates(true);$('impSheet').hidden=false}
+document.querySelector('.barTitle').addEventListener('click',function(){if(page==='menu'||!D)return;touch();$('moreMenu').hidden=true;openDateSheet()});
+function closeImpSheet(){$('impSheet').hidden=true;$('impSheetTa').value='';$('impSheetTa').blur()}
+$('impHdr').onclick=async function(){touch();$('moreMenu').hidden=true;var tx='';
+ // クリップボードを読める環境ならそのまま取り込み、読めない環境（ファイルで開いた場合など）はその場で貼り付け欄を出す
+ try{tx=await navigator.clipboard.readText()}catch(e){tx=''}
+ if(tx&&/[A-Z]{3}1\s*[:：]/i.test(tx)){await runImport(tx,function(s,bad){if(bad)openImpSheet(s,1);else toast(s)});return}
+ openImpSheet()};
+$('impSheetX').onclick=closeImpSheet;
+$('impSheet').addEventListener('click',function(e){if(e.target===this)closeImpSheet()});
+$('impSheetTa').addEventListener('input',function(){var v=this.value,m=$('impSheetMsg');
+ if(/[A-Z]{3}1R\s*[:：]/i.test(v)){m.textContent='これはPCへ送る報告コードです。PCから届いた「業務スケジュール」のメッセージを貼ってください';m.className='isMsg bad';return}
+ if(!/[A-Z]{3}1\s*[:：]\s*[A-Za-z0-9_-]{20,}/i.test(v)){if(v.trim()){m.textContent='スケジュールのコードが見つかりません。LINEのメッセージ全体をコピーし直してください';m.className='isMsg bad'}return}
+ m.textContent='読み込み中…';m.className='isMsg';
+ runImport(v,function(s,bad){if(bad){m.textContent=s;m.className='isMsg bad'}else{closeImpSheet();toast(s)}})});
+$('sendPc').onclick=function(){sendToPc(false)};
+$('sendPcAll').onclick=function(){$('moreMenu').hidden=true;sendToPc(true)};
+$('calPick').onchange=async function(){touch();var d=this.value,om=$('optMsg');om.style.color='';if(!d)return;if(await loadDate(d)){scheduleMode='pc';showPage('schedule')}else om.textContent=wd(d)+'のスケジュールはこのスマホに保存されていません。LINEのコードを取り込むと保存されます（保存期間は2日間です）'};
+$('goReturns').onclick=function(){showPage('returns')};
+$('menuMore').onclick=function(){$('menuMoreBox').hidden=!$('menuMoreBox').hidden};
+$('changePw2').onclick=function(){$('changePw').onclick()};$('logout2').onclick=function(){$('logout').onclick()};
+
+// ---- 機材検索（閲覧専用） ----
+function eqNorm(s){return String(s||'').normalize('NFKC').toLowerCase().replace(/[\u3041-\u3096]/g,function(c){return String.fromCharCode(c.charCodeAt(0)+0x60)}).replace(/[\s\-_.・\/]/g,'')}
+function eqNum(v){var m=String(v==null?'':v).normalize('NFKC').match(/\d+/);return m?parseInt(m[0],10):null}
+function eqDraw(){var P=$('eqPanel'),q=$('eqIn').value.trim();P.innerHTML='';if(!D||!q){P.hidden=true;return}P.hidden=false;
+ var nq=eqNorm(q),G={},order=[];
+ D.blocks.forEach(function(b,i){if(b.type!=='引取'&&b.type!=='納品')return;(b.items||[]).forEach(function(it){var nm=String(it.equip||'').trim();if(!nm)return;var k=eqNorm(nm);if(k.indexOf(nq)<0)return;
+  var g=G[k];if(!g){g=G[k]={name:nm,'引取':{sum:0,rows:[]},'納品':{sum:0,rows:[]}};order.push(k)}
+  var n=eqNum(it.qty);if(n!=null)g[b.type].sum+=n;g[b.type].rows.push({i:i,dest:(b.dest||'').trim()||'（行き先未入力）',qty:it.qty||'',contact:b.contact})})});
+ if(!order.length){P.appendChild(E('div','eqEmpty','「'+q+'」は、この日の予定にありません。'));return}
+ order.sort(function(a,c){return G[a].name.localeCompare(G[c].name,'ja')});
+ order.forEach(function(k){var g=G[k],box=E('div','eqItem'),hd=E('div','eqHead');hd.appendChild(E('span','eqName',g.name));
+  var ct=E('span','eqCnt');ct.appendChild(E('span','eqP','引取 '+g['引取'].sum+'個'));ct.appendChild(E('span','eqD','納品 '+g['納品'].sum+'個'));hd.appendChild(ct);box.appendChild(hd);
+  ['引取','納品'].forEach(function(ty,ti){g[ty].rows.forEach(function(rw){var ln=E('div','eqRow eqr'+ti);ln.appendChild(E('span','eqTy',ty));ln.appendChild(E('span','eqDest',(anon?'○○':mk(rw.dest))));ln.appendChild(E('span','eqQ','×'+rw.qty));
+   ln.onclick=function(){$('eqIn').value='';eqDraw();jumpStatus(rw.i)};box.appendChild(ln)})});
+  P.appendChild(box)})}
+$('eqIn').addEventListener('input',eqDraw);
+$('goReturnsFromSchedule').onclick=function(){showPage('returns')};
+$('backMenu').onclick=function(){showPage('menu')};
+$('backMenu2').onclick=function(){showPage('menu')};
+function openVendor(company,type){scheduleMode=scheduleMode;showPage('returns');setTimeout(function(){var ds=[].slice.call(document.querySelectorAll('#returnList details.companyGroup')).filter(function(d){return d.dataset.company===company&&(d.dataset.sec===type||(type!=='引取'&&type!=='納品'&&d.dataset.sec==='*'))});var d=ds[0];if(!d)return;d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'});d.style.outline='3px solid var(--pick)';setTimeout(function(){d.style.outline=''},1600)},60)}
+function jumpStatus(i){var b=D&&D.blocks[i];if(!b)return;if(!passF(b)){typeFilter='';vehFilter=''}scheduleMode='progress';pendingOnly=false;openSet[b.id]=1;showPage('schedule');setTimeout(function(){var cd=$('list').querySelector('[data-bi="'+i+'"]');if(cd){cd.scrollIntoView({behavior:'smooth',block:'center'});cd.style.outline='3px solid var(--pick)';setTimeout(function(){cd.style.outline=''},1600)}},60)}
+function ntxt(b){var n=b.note||'';if(n==='伝処理のみ')return n+(b.type==='引取'?'[回収なし]':b.type==='納品'?'[納品なし]':'');return n}
+document.querySelectorAll('#tabsTop button[data-t]').forEach(function(bt){bt.onclick=function(){typeFilter=(typeFilter===bt.dataset.t)?'':bt.dataset.t;renderSchedule()}});
+$('showOverview').onclick=function(){scheduleMode='overview';renderSchedule()};
+$('showPc').onclick=function(){scheduleMode='pc';pendingOnly=false;typeFilter='';renderSchedule()};
+$('showProgress').onclick=function(){scheduleMode='progress';pendingOnly=false;renderSchedule()};
+$('showPending').onclick=function(){pendingOnly=!pendingOnly;renderSchedule()};
+var pdMode='';
+function closePw(){$('pwDlg').hidden=true;['pdOld','pdNew','pdNew2'].forEach(function(i){$(i).value=''});$('pdMsg').textContent=''}
+function openPw(m){if(!K)return;closePw();pdMode=m;$('moreMenu').hidden=true;var sh=m==='shared';$('pdT').textContent=sh?'共通の合言葉を変更':'ログイン合言葉を変更';
+ $('pdS').textContent=sh?'PC版で変更した新しい合言葉と、同じものを入力してください。':'このスマホだけで使う合言葉です。';$('pdNew').placeholder=sh?'新しい共通の合言葉（12文字以上）':'新しいログイン合言葉（8文字以上）';$('pwDlg').hidden=false}
+$('changePw').onclick=function(){openPw('login')};$('changeSh').onclick=function(){openPw('shared')};$('changeSh2').onclick=function(){openPw('shared')};$('pdNo').onclick=closePw;
+async function changeShared(login,np){var o=K,keys=Object.keys(localStorage).filter(function(k){return k==='gp_d'||k.indexOf('gp_a_')===0}),plain=[],out=[],i;
+ try{for(i=0;i<keys.length;i++){try{plain.push([keys[i],await open(localStorage[keys[i]])])}catch(e){plain.push([keys[i],null])}}
+  K=await mkKey(np);for(i=0;i<plain.length;i++)out.push([plain[i][0],plain[i][1]?await seal(plain[i][1]):null]);await makeAuth(login,np)}catch(e){K=o;throw e}
+ out.forEach(function(x){if(x[1])localStorage[x[0]]=x[1];else localStorage.removeItem(x[0])})}
+$('pdOk').onclick=async function(){var m=$('pdMsg'),old=$('pdOld').value,a=$('pdNew').value,b=$('pdNew2').value,sh=pdMode==='shared',min=sh?12:8,ok=$('pdOk');
+ if(a.length<min){m.textContent=min+'文字以上にしてください';return}if(a!==b){m.textContent='新しい合言葉が一致しません';return}
+ m.textContent='確認中…';ok.disabled=true;touch();
+ try{var cur=await getShared(old);if(sh?a===old:a===cur)throw new Error('ログイン用と共通用は、別の合言葉にしてください');if(sh&&await initOk(a))throw new Error('初期合言葉と同じものは使えません');
+  if(sh)await changeShared(old,a);else await makeAuth(a,cur);closePw();toast('合言葉を変更しました')}catch(e){m.textContent=e.message||'変更できませんでした'}finally{ok.disabled=false}};
+$('doutCp').onclick=function(){copy($('dout').value,'dmsg')};
+$('cpAll').onclick=function(){sendToPc(false)};
+$('impBtn').onclick=async function(){touch();var t=$('imp').value,im=$('imsg');im.style.color='';
+ if(/[A-Z]{3}1R\s*[:：]/.test(t)){im.textContent='報告コードが貼られています(先頭:「'+t.slice(0,16).replace(/\n/g,' ')+'」)。取込コードを貼ってください';return false}
+ var m=t.match(/[A-Z]{3}1\s*[:：]\s*([A-Za-z0-9_-]+)/i)||t.match(/([A-Za-z0-9_-]{60,})/);
+ if(!m){im.textContent='取込コードが見つかりません(貼り付けた文字数:'+t.length+')';return false}
+ try{var o=await open(m[1]);if((o.v!==1&&o.v!==2)||!o.blocks)throw 0;
+  var same=!!(D&&D.date===o.date),old={};if(same)D.blocks.forEach(function(b){old[b.id]=b});
+  if(o.d===1){
+   if(!same){im.textContent='変更分だけのコードです。PCの「その他」→「スマホ用コードを作る（全件）」で全件のコードを送ってもらい、取り込んでください';return false}
+   var nb={},ls=[];o.blocks.forEach(function(b){nb[b.id]=b});
+   // 並び順が届いていないときは、今の並びのまま（新しい予定は最後に追加）
+   if(!o.order){o.order=D.blocks.map(function(b){return b.id});o.blocks.forEach(function(b){if(!old[b.id])o.order.push(b.id)})}
+   for(var i=0;i<o.order.length;i++){var b=nb[o.order[i]]||old[o.order[i]];if(!b){im.textContent='前の変更分を取り込み忘れている可能性があります。PCの「その他」→「スマホ用コードを作る（全件）」で全件を送ってもらってください';return false}ls.push(b)}
+   o={v:1,date:o.date,staff:o.staff,blocks:ls,st:o.st,pdn:o.pdn,vret:o.vret,vcol:o.vcol,vu:o.vu}}
+  
+  // PC側で「済み」を外した予定（uc）は、スマホの完了を解除する
+  var ucIds={};o.blocks.forEach(function(b){if(b.uc){ucIds[b.id]=1;delete b.uc}});
+  var mk2={},na=0,nc=0,nr=0,nid={};
+  o.blocks.forEach(function(b){nid[b.id]=1;if(!same)return;if(!old[b.id]){mk2[b.id]=1;na++}else if(JSON.stringify(old[b.id])!==JSON.stringify(b)){mk2[b.id]=2;nc++}});
+  if(same)D.blocks.forEach(function(b){if(!nid[b.id])nr++});
+  var pcSt=o.st||{},pcDn=o.pdn||[],pcVr=o.vret||{},pcVc=o.vcol||{},pcVu=o.vu||[];delete o.pdn;delete o.vu;
+  o.st={};o.mark=mk2;o.vret=same&&D.vret?D.vret:{};o.vcol=same&&D.vcol?D.vcol:{};if(same&&D.sent)o.sent=D.sent;
+  if(same){o.blocks.forEach(function(b){if(D.st[b.id])o.st[b.id]=D.st[b.id]});if(D.next&&nid[D.next.split('|')[0]])o.next=D.next}
+  // PCから届いた進捗：スマホにまだ記録がない予定だけ取り入れる。PCで「済み」の予定は完了にする
+  o.blocks.forEach(function(b){var id=b.id;if(!o.st[id]&&pcSt[id])o.st[id]=pcSt[id];
+   if(pcDn.indexOf(id)>=0&&!ucIds[id]){var x=o.st[id]||[0,'',null,[]],a=flags(x);if(a.indexOf(2)<0){a.push(2);a.sort(function(p,q){return p-q});o.st[id]=[mainFlag(a),x[1]||'',x[2]||null,a]}}});
+  Object.keys(pcVr).forEach(function(k){if(pcVr[k])o.vret[k]=true});Object.keys(pcVc).forEach(function(k){if(pcVc[k])o.vcol[k]=true});
+  // PCで外した「返却済み／回収済み」はスマホでも外す
+  pcVu.forEach(function(u){var f=u.slice(0,2)==='r|'?'vret':u.slice(0,2)==='c|'?'vcol':'';if(f)delete o[f][u.slice(2)]});
+  Object.keys(ucIds).forEach(function(id){var x=o.st[id];if(!x)return;var a=flags(x).filter(function(k){return k!==2});o.st[id]=[mainFlag(a),a.length?(x[1]||''):'',x[2]||null,a]});
+  D=o;await save();$('imp').value='';
+  im.style.color='var(--ok)';im.textContent=same?'取り込みました：追加'+na+'件／変更'+nc+'件／削除'+nr+'件(進捗は引き継ぎ済み)':'取り込みました：全'+o.blocks.length+'件';render();return true}
+ catch(e){im.style.color='var(--danger)';im.textContent=(e&&e.name==='OperationError')?'コードを開けませんでした。PCとスマホの連携用合言葉が違うか、コードが途中で切れている可能性があります。LINEのメッセージ全体をコピーし直してください':(e&&e.message)?e.message:'取込エラー：原因を特定できませんでした。コードを再コピーしてお試しください。';return false}};
+$('impClip').onclick=async function(){touch();var im=$('imsg');im.style.color='';try{var tx=await navigator.clipboard.readText();if(!/[A-Z]{3}1\s*[:：]/i.test(tx||'')){im.textContent='コピーした内容に、取込コードが見つかりません。LINEのメッセージを長押しして「コピー」してから押してください';return}$('imp').value=tx;$('impBtn').onclick()}catch(e){im.textContent='コピー内容を読み取れませんでした。下の欄に貼り付けてください'}};
+$('imp').addEventListener('paste',function(){setTimeout(function(){if(/[A-Z]{3}1\s*[:：]/i.test($('imp').value))$('impBtn').onclick()},80)});
+$('demo').onclick=async function(){touch();D=JSON.parse(JSON.stringify(SAMPLE));D.st={};await save();render()};
+$('demoCode').onclick=async function(){touch();var o=$('dout');o.hidden=false;try{var c=await seal(SAMPLE);o.value='【'+wd(SAMPLE.date)+' 業務スケジュール】'+SAMPLE.blocks.length+'件\n暗号コード: '+PX+'1:'+c;$('doutCp').hidden=false}catch(e){o.value='エラー: '+(e&&e.message||e)}};
+// ---- スマホの「戻る」でアプリの外に出ないようにする ----
+var leaving=false;
+function trapBack(){try{history.pushState({gp:1},'',location.href)}catch(e){}}
+$('exStay').onclick=function(){$('exitDlg').hidden=true};
+$('exLeave').onclick=function(){leaving=true;$('exitDlg').hidden=true;history.go(-2);
+ setTimeout(function(){leaving=false;try{window.close()}catch(e){}toast('このページはブラウザのタブを閉じて終了してください')},700)};
+window.addEventListener('popstate',function(){
+ if(leaving)return;
+ if(!$('exitDlg').hidden){$('exitDlg').hidden=true;trapBack();return}
+ if($('main').hidden){$('exitDlg').hidden=false;trapBack();return}
+ if(!$('impSheet').hidden){closeImpSheet();trapBack();return}
+ if(!$('moreMenu').hidden){$('moreMenu').hidden=true;trapBack();return}
+ if(!$('eqPanel').hidden&&$('eqIn').value){$('eqIn').value='';eqDraw();trapBack();return}
+ if(page==='schedule'&&scheduleMode!=='pc'){scheduleMode='pc';pendingOnly=false;renderSchedule();window.scrollTo(0,0);trapBack();return}
+ if(page!=='menu'){showPage('menu');window.scrollTo(0,0);trapBack();return}
+ $('exitDlg').hidden=false;trapBack()});
+trapBack();
+['pointerdown','keydown'].forEach(function(ev){document.addEventListener(ev,function(){if(K)touch()},true)});
+function chk(){if(K&&Date.now()-LAST>TO())lock();purge()}
+setInterval(chk,15000);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});
+// ホーム画面アプリ（https で開いたとき）は、オフラインでも開けるようにプログラムを端末に保存する。データはサーバーへ送らない
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(function(){})}
+migrate();purge();showLock();
+})();
+</script></body></html>
